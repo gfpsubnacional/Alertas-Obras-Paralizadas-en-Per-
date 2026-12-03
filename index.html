@@ -22,6 +22,18 @@
     }
 
     * { box-sizing: border-box; }
+    
+    html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
 
     body {
       margin: 0;
