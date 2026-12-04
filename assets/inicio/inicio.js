@@ -103,6 +103,9 @@
 
   // Mantiene el protocolo de altura utilizado por la página anfitriona.
   if (window.parent !== window) {
+    const reportHostRoute = () => window.parent.postMessage({type:'gfpsubnacional:route',section:'inicio'}, 'https://www.gfpsubnacional.pe');
+    window.addEventListener('pageshow', reportHostRoute);
+    reportHostRoute();
     let timer = 0, previousHeight = 0;
     const reportHeight = () => {
       clearTimeout(timer);
