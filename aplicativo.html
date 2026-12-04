@@ -23,6 +23,7 @@
       const url = new URL(section + "/", gfpApplicationBase);
       url.search = window.location.search;
       url.searchParams.delete("seccion");
+      url.searchParams.delete("v");
       url.hash = window.location.hash;
       if (url.href !== window.location.href) history.replaceState(history.state, "", url.href);
     }
