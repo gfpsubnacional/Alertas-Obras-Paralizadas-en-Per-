@@ -4,6 +4,30 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alertas Tempranas de Obras Públicas Paralizadas</title>
+  <base href="./">
+  <script>
+    const gfpApplicationBase = new URL("./", window.location.href);
+    document.querySelector("base").href = gfpApplicationBase.href;
+    function gfpSectionFromLocation() {
+      return window.location.pathname.match(/\/(alertas|paralizadas)\/?$/)?.[1]
+        || (new URLSearchParams(window.location.search).get("seccion") === "paralizadas" ? "paralizadas" : "alertas");
+    }
+    function gfpUpdateSectionIdentity(section) {
+      const title = section === "paralizadas"
+        ? "Obras Públicas Paralizadas en el Perú"
+        : "Alertas Tempranas de Obras Públicas Paralizadas en el Perú";
+      const heading = document.querySelector(".gfp-header-title");
+      if (heading) heading.textContent = title;
+      document.title = title;
+      if (!/^https?:$/.test(window.location.protocol)) return;
+      const url = new URL(section + "/", gfpApplicationBase);
+      url.search = window.location.search;
+      url.searchParams.delete("seccion");
+      url.hash = window.location.hash;
+      if (url.href !== window.location.href) history.replaceState(history.state, "", url.href);
+    }
+    gfpUpdateSectionIdentity(gfpSectionFromLocation());
+  </script>
   <meta name="description" content="Explora el mapa de riesgo de paralización de obras públicas en el Perú, consulta obras paralizadas y revisa sus fuentes y documentos técnicos.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -2905,7 +2929,7 @@
     <div class="gfp-header-top">
       <nav aria-label="Navegación principal">
         <ul class="nav-tabs">
-          <li><a class="gfp-header-home" href="./?v=20261204-public1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a class="gfp-header-home" href="./?v=20261204-rutas1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
           <li><button class="active" data-tab="dashboard" type="button" aria-current="page">Dashboard</button></li>
           <li><button data-tab="reportes" type="button">Descargables</button></li>
           <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Cómo usar el aplicativo" aria-expanded="false" aria-controls="dashboard-help-panel"><span aria-hidden="true">?</span></button></li>
@@ -2913,6 +2937,7 @@
       </nav>
     </div>
     <h1 class="gfp-header-title">Alertas Tempranas de Obras Públicas Paralizadas en el Perú</h1>
+    <script>gfpUpdateSectionIdentity(gfpSectionFromLocation());</script>
   </header>
 
   <section id="tab-dashboard" class="tab-panel active">
@@ -3494,7 +3519,7 @@
     const modelWorkData = window.OBRAS_MODELO_NOVIEMBRE_DATA || {};
     const workData = {...originalWorkData, ...modelWorkData};
     const appParams = new URLSearchParams(window.location.search);
-    let activeUniverse = appParams.get("seccion") === "paralizadas" ? "alertas" : "modelo";
+    let activeUniverse = gfpSectionFromLocation() === "paralizadas" ? "alertas" : "modelo";
     function matchesUniverse(work) {
       return activeUniverse === "modelo" ? work.universo === "modelo" : work.universo !== "modelo";
     }
@@ -3508,6 +3533,7 @@
     }
     function updateUniversePresentation() {
       const model = activeUniverse === "modelo";
+      gfpUpdateSectionIdentity(model ? "alertas" : "paralizadas");
       filterControls.costo.previousElementSibling.textContent = model ? "Obras con probabilidad de paralización" : "Costo de la inversión";
       filterControls.costo.replaceChildren(new Option("Todos", "todos"), ...(model
         ? probabilityBands.map(([value, label]) => new Option(label, value))

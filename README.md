@@ -5,7 +5,8 @@ Sitio público de Alertas Tempranas de Paralización de Obras Públicas en el Pe
 ## Contenido
 
 - `index.html`: página de inicio que presenta la herramienta, sus usos, metodología y documentos de trabajo.
-- `aplicativo.html`: dashboard interactivo; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
+- `alertas/` y `paralizadas/`: rutas públicas de cada sección. Ambas abren el mismo aplicativo, con la sección y el título correspondientes.
+- `aplicativo.html`: dashboard interactivo compartido; conserva los enlaces anteriores `?seccion=paralizadas`, `?vista=descargables` y `?obra=...`, y muestra la ruta pública de la sección activa.
 - `assets/encabezado.css`: estilo común de la portada y del aplicativo, basado en el encabezado azul del dashboard. La casita «Inicio» vuelve a la portada.
 - `assets/inicio/`: estilos, mapa ligero, fotografías del equipo extraídas de los dos estudios y capturas reales del aplicativo. Ver su archivo de procedencia.
 - `assets/`: datos del mapa, fechas declaradas, geometrías, logos y capturas históricas verificadas.
