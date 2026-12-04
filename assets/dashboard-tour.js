@@ -47,7 +47,7 @@
   }
 
   function detailElement() {
-    if (bridge.viewer === "alertas") return document.getElementById("popup-probability");
+    if (bridge.viewer === "alertas") return document.querySelector("#map-popup.mp2 .mp2-risk") || document.getElementById("popup-probability");
     const label = [...document.querySelectorAll('#popup-facts .popup-fact-label')]
       .find(item => item.textContent.includes('Monto actualizado'));
     return label?.closest('.popup-fact') || document.querySelector('#map-popup .popup-header');
@@ -96,11 +96,11 @@
       {
         element: detailElement, view: 'detail',
         popover: {title: 'Conoce qué hay detrás del punto', description: alerts
-          ? 'Al seleccionar una obra se abre su ficha. El círculo muestra su <b>probabilidad estimada</b>. Revisa también entidad, inversión, avance y enlaces a las fuentes.'
+          ? 'Al seleccionar una obra se abre su ficha con su <b>probabilidad estimada</b> y su nivel de riesgo. Revisa también el avance financiero frente al físico, la entidad, la inversión y los enlaces a las fuentes.'
           : 'Al seleccionar una obra se abre su ficha: <b>inversión, saldo, avance y causa de paralización</b>. Los enlaces permiten consultar las fuentes.', side: 'left'}
       },
       {
-        element: '.popup-action-row', view: 'detail',
+        element: () => document.querySelector('#map-popup.mp2 .mp2-actions') || document.querySelector('.popup-action-row'), view: 'detail',
         popover: {title: 'Sigue y comparte la obra', description: 'Abre el <b>seguimiento satelital</b> para explorar las imágenes disponibles. El botón de compartir permite copiar o enviar el enlace directo a esta obra.', side: 'top'}
       },
       {
