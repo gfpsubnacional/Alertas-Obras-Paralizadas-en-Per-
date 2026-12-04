@@ -2893,6 +2893,9 @@
       .hero-blue{padding:42px 16px 10px!important}
       .hero-blue h1{font-size:clamp(1.05rem,5.8vw,1.5rem)}
     }
+    .map-popup .popup-header:has(.popup-probability:not([hidden])){grid-template-columns:34px minmax(0,1fr) 58px;align-items:center}
+    .popup-probability{width:52px;height:52px;margin-top:22px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 14%,white);color:#122744;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+    .popup-probability[hidden]{display:none}
   </style>
   <link rel="stylesheet" href="assets/encabezado.css?v=20261204-public1">
   <link rel="stylesheet" href="assets/dashboard-help.css?v=20261204-public1">
@@ -2922,7 +2925,7 @@
             <button id="dashboard-help-tab2" type="button" role="tab" aria-controls="dashboard-help-step2" aria-selected="false" tabindex="-1" data-help-step="1">Paso 2</button>
           </div>
           <div class="dashboard-help-step" id="dashboard-help-step1" role="tabpanel" aria-labelledby="dashboard-help-tab1">
-            <div class="dashboard-help-copy"><h3>Encuentra tu territorio</h3><p>En Alertas, elige un departamento. Acota por sector, nivel de gobierno o costo, o busca una obra por nombre o CUI.</p><button class="dashboard-help-next" type="button" data-help-go="1">Ver paso 2</button></div>
+          <div class="dashboard-help-copy"><h3>Encuentra tu territorio</h3><p>En Alertas, elige un departamento. Acota por sector, nivel de gobierno o probabilidad de paralización, o busca una obra por nombre o CUI.</p><button class="dashboard-help-next" type="button" data-help-go="1">Ver paso 2</button></div>
             <figure><img src="assets/inicio/guia-filtros.webp" width="1000" height="650" loading="lazy" alt="Captura del aplicativo con el departamento Piura seleccionado y las obras visibles en el mapa."><figcaption>Ejemplo: filtrar Piura en Alertas. Vista satelital: Esri, Maxar, Earthstar Geographics.</figcaption></figure>
           </div>
           <div class="dashboard-help-step" id="dashboard-help-step2" role="tabpanel" aria-labelledby="dashboard-help-tab2" hidden>
@@ -2933,12 +2936,6 @@
       </div>
     </dialog>
 
-    <div class="universe-selector" aria-label="Secciones de obras">
-      <div class="universe-buttons">
-        <button type="button" data-universe="modelo" aria-pressed="true">Alertas</button>
-        <button type="button" data-universe="alertas" aria-pressed="false">Obras paralizadas</button>
-      </div>
-    </div>
     <div class="layout-dashboard">
       <aside class="well-panel" aria-labelledby="filters-heading">
         <h3 id="filters-heading" class="section-title filters-title">Filtros de búsqueda</h3>
@@ -3010,7 +3007,7 @@
         </div>
 
         <div class="filter-field">
-          <label for="costo">Costo de la inversión</label>
+          <label for="costo">Obras con probabilidad de paralización</label>
           <select id="costo">
             <option value="todos">Todos</option>
             <option value="rango-50-plus">&gt; 50 millones</option>
@@ -3080,6 +3077,7 @@
                       <h4 id="popup-title">Selecciona una obra</h4>
                       <p id="popup-subtitle">Haz clic en un punto del mapa.</p>
                     </div>
+                    <div class="popup-probability" id="popup-probability" hidden aria-label="Probabilidad estimada por el modelo"><span id="popup-probability-value"></span></div>
                   </div>
                   <div class="popup-facts" id="popup-facts"></div>
                   <div class="popup-action-row">
@@ -3510,7 +3508,10 @@
     }
     function updateUniversePresentation() {
       const model = activeUniverse === "modelo";
-      document.querySelectorAll("[data-universe]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.universe === activeUniverse)));
+      filterControls.costo.previousElementSibling.textContent = model ? "Obras con probabilidad de paralización" : "Costo de la inversión";
+      filterControls.costo.replaceChildren(new Option("Todos", "todos"), ...(model
+        ? probabilityBands.map(([value, label]) => new Option(label, value))
+        : [["rango-50-plus", "> 50 millones"], ["rango-20-50", "> 20 - 50 millones"], ["rango-5-20", "> 5 - 20 millones"], ["rango-1-5", "> 1 - 5 millones"], ["rango-1", "<= 1 millón"], ["sin-costo", "Sin costo disponible"]].map(([value, label]) => new Option(label, value))));
       filterControls.clasificacion.closest(".filter-field").hidden = model;
       filterControls.tiempo.closest(".filter-field").hidden = model;
       filterControls.causa.closest(".filter-field").hidden = model;
@@ -3831,7 +3832,7 @@
       const selectedCausa = filterControls.causa.value;
       const selectedCosto = filterControls.costo.value;
       const selectedTiempo = filterControls.tiempo.value;
-      const costClass = getCostClass(work.cost);
+      const costClass = work.universo === "modelo" ? getProbabilityBand(work.probabilidad_paralizacion) : getCostClass(work.cost);
       const paralysisBucket = getParalysisBucket(work.fecha_inicio_max_interrupcion);
       const searchableText = workSearchIndex.get(work) || "";
       const keywordTerms = keyword.split(" ").filter(Boolean);
@@ -3954,7 +3955,7 @@
         ["Nivel", filterControls.nivel.value, "Todos"],
         ["Sector", filterControls.sector.value, "Todos"],
         ["Causa", filterControls.causa.value, "Todas"],
-        ["Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
+        [activeUniverse === "modelo" ? "Probabilidad" : "Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
         ["Tiempo paralizado", filterControls.tiempo.options[filterControls.tiempo.selectedIndex].text, "Todos"],
         ["Priorización", filterControls.clasificacion.options[filterControls.clasificacion.selectedIndex].text, "Todas"]
       ];
@@ -4226,6 +4227,15 @@
       titleElement.className = "";
       titleElement.style.fontSize = "";
       document.getElementById("popup-subtitle").textContent = work.subtitle;
+      const probabilityBadge = document.getElementById("popup-probability");
+      const probability = work.probabilidad_paralizacion;
+      probabilityBadge.hidden = work.universo !== "modelo" || !Number.isFinite(probability);
+      if (!probabilityBadge.hidden) {
+        document.getElementById("popup-probability-value").textContent = `${Math.round(probability * 100)}%`;
+        probabilityBadge.style.setProperty("--probability-color", probabilityColors[getProbabilityBand(probability)]);
+        probabilityBadge.title = `Probabilidad estimada por el modelo: ${(probability * 100).toLocaleString("es-PE", {maximumFractionDigits:1})}%`;
+        probabilityBadge.setAttribute("aria-label", probabilityBadge.title);
+      }
       document.getElementById("popup-facts").innerHTML = renderFacts(work.facts);
       if (window.lucide) window.lucide.createIcons();
       const satelliteOpen = document.getElementById("satellite-open");
@@ -4762,7 +4772,6 @@
 
     window.addEventListener("resize", fitMapPopup);
 
-    document.querySelectorAll("[data-universe]").forEach(button => button.addEventListener("click", () => setUniverse(button.dataset.universe)));
     updateUniversePresentation();
     populateUniverseFilters();
     resetFilters();
