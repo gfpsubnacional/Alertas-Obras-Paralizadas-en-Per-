@@ -178,3 +178,18 @@
   .partners-section{padding:36px 0}
   .partner-logos{--partner-logo-height:48px;flex-direction:column;gap:28px}
 }
+
+/* Popup de obra en el mapa de la portada (ver inicio.js y scripts/build-mapa-inicio.mjs) */
+.leaflet-popup-content .obra-popup{display:grid;gap:0;min-width:0}
+.leaflet-popup-content .obra-popup p{margin:0}
+.obra-popup-meta{color:#58708f;font-size:12px;line-height:1.3}
+.obra-popup-nombre{margin-top:3px!important;color:var(--navy);font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.obra-popup-riesgo{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #e4ebf3}
+.leaflet-popup-content .obra-popup-riesgo strong{display:inline;font-size:26px;line-height:1;color:var(--riesgo)}
+.obra-popup-badge{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--riesgo) 14%,#fff);color:color-mix(in srgb,var(--riesgo) 70%,#000);font-size:12px;font-weight:700}
+.obra-popup-caption{margin-top:2px!important;color:#667085;font-size:12px;line-height:1.3}
+.obra-popup-datos{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0}
+.obra-popup-datos dt{color:#667085;font-size:11px;line-height:1.2}
+.obra-popup-datos dd{margin:0;color:#1f2130;font-size:13px;font-weight:700;line-height:1.3}
+.leaflet-popup-content a.obra-popup-link{justify-self:start;margin-top:10px}
+.leaflet-popup-content a.obra-popup-link::after{content:" \2192"}
