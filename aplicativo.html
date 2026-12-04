@@ -2924,6 +2924,8 @@
     .model-popup .popup-project-icon{display:none}
     .model-popup .popup-heading h4{margin:0 0 8px;font-size:.88rem;line-height:1.35;font-weight:800}
     .model-popup .popup-heading p{font-size:.7rem;line-height:1.4;color:#52677f}
+    .model-popup .popup-heading h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;max-height:4.9em;overflow:hidden}
+    .model-popup .popup-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
     .popup-risk{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:14px;min-width:0;text-align:center}
     .popup-risk[hidden]{display:none}
     .popup-probability{width:54px;height:54px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 13%,white);color:#122744;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
@@ -2940,10 +2942,12 @@
     .popup-more summary:focus-visible{outline:2px solid #195986;outline-offset:2px}
     .popup-more-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:9px}
     .popup-more-content .popup-links-row{grid-column:1/-1}
+    .popup-full-title{grid-column:1/-1;margin:0;padding:8px 9px;border-radius:7px;background:#f2f6fb;color:#17365b;font-size:.72rem;line-height:1.4;overflow-wrap:anywhere}
     .model-popup .popup-action-row{margin-top:9px;padding-top:10px;border-top:1px solid #dce5f0}
     @media(max-width:760px){
-      .peru-map .map-popup.model-popup{inset:auto 8px 8px;width:calc(100% - 16px);height:min(480px,68%);padding:13px 15px}
+      .peru-map .map-popup.model-popup{inset:auto 8px 8px;width:calc(100% - 16px);height:min(490px,78%);padding:13px 15px}
       .model-popup .popup-header{padding-top:12px}
+      .model-popup .popup-heading h4{-webkit-line-clamp:2;max-height:2.7em}
       .model-popup .popup-facts,.model-popup .popup-more-content{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
       .model-popup .popup-fact,.model-popup .popup-fact.half{grid-column:1/-1;min-height:48px;height:auto;overflow:visible}
     }
@@ -4254,7 +4258,7 @@
         const remaining = entries.filter(([label]) => !essentialLabels.has(normalizeSearch(label)) && !label.startsWith("Datos de ") && normalizeSearch(label) !== "revision de ubicacion" && normalizeSearch(label) !== "probabilidad estimada por el modelo")
           .map((entry) => renderRow(entry, "half")).join("");
         return `<div class="popup-summary-heading">Datos principales</div>${essentials}
-          <details class="popup-more"><summary>Más detalles y fuentes</summary><div class="popup-more-content">${remaining}<div class="popup-links-row">${linkRows}</div></div></details>`;
+          <details class="popup-more"><summary>Más detalles y fuentes</summary><div class="popup-more-content"><p class="popup-full-title"></p>${remaining}<div class="popup-links-row">${linkRows}</div></div></details>`;
       }
       const rows = `
         ${popupSectionTitle("clipboard-list", "Datos generales")}
@@ -4301,6 +4305,8 @@
         risk.setAttribute("aria-label", risk.title);
       }
       document.getElementById("popup-facts").innerHTML = renderFacts(work.facts);
+      const fullTitle = document.querySelector(".popup-full-title");
+      if (fullTitle) fullTitle.textContent = `Nombre completo: ${work.title}`;
       if (window.lucide) window.lucide.createIcons();
       const satelliteOpen = document.getElementById("satellite-open");
       if (satelliteOpen) {
