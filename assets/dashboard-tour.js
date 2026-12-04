@@ -70,12 +70,12 @@
       {
         element: '#filters-heading', view: 'overview',
         popover: {title: alerts ? 'Explora las alertas tempranas' : 'Explora las obras paralizadas', description: alerts
-          ? 'Este visor muestra obras con <b>probabilidad estimada de paralización</b>. Verás un ejemplo; al salir recuperarás tu consulta.'
+          ? 'Este visor muestra obras con <b>probabilidad estimada de paralización</b>.'
           : 'Este visor reúne las <b>obras ya paralizadas</b>. Verás cómo consultar su situación y darles seguimiento, sin perder tus filtros.', side: 'bottom'}
       },
       {
         element: '#departamento', view: 'territory',
-        popover: {title: 'Empieza por tu territorio', description: `Aquí eliges tu departamento. Usamos <b>${region}</b> como ejemplo. Combina sector y nivel de gobierno para acotar la consulta.`, side: 'right'}
+        popover: {title: 'Empieza por tu territorio', description: `Aquí eliges tu departamento. Usamos <b>${region}</b> como ejemplo. También puedes filtrar por sector y nivel de gobierno.`, side: 'right'}
       },
       {
         element: alerts ? '#costo' : '#causa', view: 'territory',
@@ -85,7 +85,7 @@
       },
       {
         element: '#palabra-clave', view: 'territory',
-        popover: {title: 'Encuentra una obra concreta', description: 'Busca por <b>nombre, CUI, entidad o lugar</b>. La búsqueda se combina con tus filtros. «Limpiar filtros» permite volver a ver todas las obras.', side: 'right'}
+        popover: {title: 'Encuentra una obra concreta', description: 'Busca por <b>nombre, CUI, entidad o lugar</b>.', side: 'right'}
       },
       {
         element: () => document.querySelector(matchMedia('(max-width: 700px)').matches ? '#map-legend' : '.peru-map'), view: 'map',
@@ -95,21 +95,21 @@
       },
       {
         element: detailElement, view: 'detail',
-        popover: {title: 'Conoce qué hay detrás del punto', description: alerts
-          ? 'Al seleccionar una obra se abre su ficha con su <b>probabilidad estimada</b> y su nivel de riesgo. Revisa también el avance financiero frente al físico, la entidad, la inversión y los enlaces a las fuentes.'
+        popover: {title: 'Conoce qué datos están detrás', description: alerts
+          ? 'Al seleccionar una obra se abre su ficha. Puedes ver su <b>probabilidad estimada</b>. Asimismo, su entidad ejecutora, monto de inversión, avance y fuentes de información como Infobras o Invierte.pe.'
           : 'Al seleccionar una obra se abre su ficha: <b>inversión, saldo, avance y causa de paralización</b>. Los enlaces permiten consultar las fuentes.', side: 'left'}
       },
       {
         element: () => document.querySelector('#map-popup.mp2 .mp2-actions') || document.querySelector('.popup-action-row'), view: 'detail',
-        popover: {title: 'Sigue y comparte la obra', description: 'Abre el <b>seguimiento satelital</b> para explorar las imágenes disponibles. El botón de compartir permite copiar o enviar el enlace directo a esta obra.', side: 'top'}
+        popover: {title: 'Seguimiento satelital', description: 'Abre el <b>seguimiento satelital</b> para explorar las imágenes históricas disponibles.', side: 'top'}
       },
       {
         element: () => document.querySelector(compactScreen() ? '.kpi-grid .value-box' : '.kpi-grid'), view: 'territory',
-        popover: {title: 'Tu consulta, en cifras', description: 'Los indicadores resumen las <b>obras visibles</b>: inversión, saldo y población. Cambian al aplicar tus filtros.', side: 'top'}
+        popover: {title: 'Tu consulta, en cifras', description: 'Los indicadores resumen inversión comprometida, saldo por ejecutar y población afectada. Cambian al aplicar tus filtros.', side: 'top'}
       },
       {
         element: '#dashboard-help-toggle', view: 'return',
-        popover: {title: 'Ya puedes explorar', description: 'Tu consulta inicial está restaurada. Repite esta guía con <b>?</b> cuando quieras. En <b>Descargables</b> encontrarás las bases y los documentos de trabajo.', side: 'bottom', align: 'end'}
+        popover: {title: 'Ya puedes explorar', description: 'Repite esta guía haciendo click en <svg class="gfp-tour-help-icon" viewBox="0 0 32 32" role="img" aria-label="botón de ayuda ?"><circle cx="16" cy="16" r="15" fill="#152c53" stroke="#a8bfda"/><text x="16" y="22" text-anchor="middle" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="600">?</text></svg> cuando quieras. En <b>Descargables</b> encontrarás las bases de datos y los documentos de trabajo.', side: 'bottom', align: 'end'}
       }
     ];
   }

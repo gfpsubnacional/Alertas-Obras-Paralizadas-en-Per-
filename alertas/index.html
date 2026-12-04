@@ -2898,10 +2898,10 @@
     .popup-probability{width:52px;height:52px;margin-top:22px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 14%,white);color:#122744;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
     .popup-probability[hidden]{display:none}
   </style>
-  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour-live1">
-  <link rel="stylesheet" href="assets/institucional.css?v=20261204-institutional1">
+  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour-live2">
+  <link rel="stylesheet" href="assets/institucional.css?v=20261204-institutional2">
   <link rel="stylesheet" href="assets/vendor/driverjs/driver.css?v=1.14.0">
-  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour-live1">
+  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour-live2">
   <link rel="stylesheet" href="assets/panel-obra.css?v=20261204-panel2">
 </head>
 <body class="loading-kpis">
@@ -2931,7 +2931,7 @@
     <div class="gfp-header-top">
       <nav aria-label="Navegación principal">
         <ul class="nav-tabs">
-          <li><a class="gfp-header-home" href="./?v=20261204-tour-live1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a class="gfp-header-home" href="./?v=20261204-tour-live2" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
           <li><button class="active" data-tab="dashboard" type="button" aria-current="page">Dashboard</button></li>
           <li><button data-tab="reportes" type="button">Descargables</button></li>
           <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Ver tutorial del Dashboard" title="Ver tutorial del Dashboard" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button></li>
@@ -2945,113 +2945,143 @@
     <p id="dashboard-tour-status" class="tour-status" role="status" aria-live="polite"></p>
 
     <div class="layout-dashboard">
-      <aside class="well-panel" aria-labelledby="filters-heading">
-        <h3 id="filters-heading" class="section-title filters-title">Filtros de búsqueda</h3>
-        <div class="filter-field">
-          <label for="palabra-clave">Palabra clave</label>
-          <input id="palabra-clave" type="search" placeholder="Buscar obra, CUI, entidad o lugar">
+      <div class="dashboard-sidebar">
+        <aside class="well-panel" aria-labelledby="filters-heading">
+          <h3 id="filters-heading" class="section-title filters-title">Filtros de búsqueda</h3>
+          <div class="filter-field">
+            <label for="palabra-clave">Palabra clave</label>
+            <input id="palabra-clave" type="search" placeholder="Buscar obra, CUI, entidad o lugar">
+          </div>
+  
+          <div class="filter-field">
+            <label for="departamento">Departamento</label>
+            <select id="departamento">
+              <option>Todos</option>
+              <option>Amazonas</option>
+              <option>Áncash</option>
+              <option>Apurímac</option>
+              <option>Arequipa</option>
+              <option>Ayacucho</option>
+              <option>Cajamarca</option>
+              <option>Callao</option>
+              <option>Cusco</option>
+              <option>Huancavelica</option>
+              <option>Huánuco</option>
+              <option>Ica</option>
+              <option>Junín</option>
+              <option>La Libertad</option>
+              <option>Lambayeque</option>
+              <option>Lima</option>
+              <option>Loreto</option>
+              <option>Madre de Dios</option>
+              <option>Moquegua</option>
+              <option>Pasco</option>
+              <option>Piura</option>
+              <option>Puno</option>
+              <option>San Martín</option>
+              <option>Tacna</option>
+              <option>Tumbes</option>
+              <option>Ucayali</option>
+            </select>
+          </div>
+  
+          <div class="filter-field">
+            <label for="nivel">Nivel de gobierno</label>
+            <select id="nivel">
+              <option>Todos</option>
+              <option>Gobierno nacional</option>
+              <option>Gobierno regional</option>
+              <option>Gobierno local</option>
+            </select>
+          </div>
+  
+          <div class="filter-field">
+            <label for="sector">Sector</label>
+            <select id="sector">
+              <option>Todos</option>
+              <option>Transporte</option>
+              <option>Saneamiento</option>
+              <option>Salud</option>
+              <option>Educación</option>
+              <option>Riego</option>
+              <option>Otros</option>
+            </select>
+          </div>
+  
+          <div class="filter-field" hidden>
+            <label for="causa">Causa principal</label>
+            <select id="causa">
+              <option>Todas</option>
+            </select>
+          </div>
+  
+          <div class="filter-field">
+            <label for="costo">Obras con probabilidad de paralización</label>
+            <select id="costo">
+              <option value="todos">Todos</option>
+              <option value="rango-50-plus">&gt; 50 millones</option>
+              <option value="rango-20-50">&gt; 20 - 50 millones</option>
+              <option value="rango-5-20">&gt; 5 - 20 millones</option>
+              <option value="rango-1-5">&gt; 1 - 5 millones</option>
+              <option value="rango-1">&lt;= 1 millón</option>
+              <option value="sin-costo">Sin costo disponible</option>
+            </select>
+          </div>
+  
+          <div class="filter-field" hidden>
+            <label for="tiempo-paralizado">Tiempo paralizado</label>
+            <select id="tiempo-paralizado">
+              <option value="todos">Todos</option>
+              <option value="0-6">Hasta 6 meses</option>
+              <option value="6-12">&gt; 6 - 12 meses</option>
+              <option value="12-24">&gt; 1 - 2 años</option>
+              <option value="24-36">&gt; 2 - 3 años</option>
+              <option value="36-plus">&gt; 3 años</option>
+              <option value="sin-fecha">Sin datos disponibles</option>
+            </select>
+          </div>
+  
+          <div class="filter-field" hidden>
+            <label for="clasificacion-obras">Priorización</label>
+            <select id="clasificacion-obras" aria-label="Priorización">
+              <option value="todos">Todas</option>
+              <option value="reactivacion">Obras a reactivar (Ley 31589)</option>
+              <option value="fen">Obras a reactivar Fenómeno El Niño</option>
+              <option value="mayor_costo">Obras con mayor Costo Actualizado</option>
+            </select>
+          </div>
+  
+          <button class="btn btn-block filter-action" id="btn-limpiar" type="button">Limpiar filtros</button>
+        </aside>
+        <div class="filter-status" id="filter-status" aria-live="polite">
+          <div class="filter-status-main">
+            <strong>Vista filtrada</strong>
+            <span id="filter-chips"></span>
+          </div>
         </div>
-
-        <div class="filter-field">
-          <label for="departamento">Departamento</label>
-          <select id="departamento">
-            <option>Todos</option>
-            <option>Amazonas</option>
-            <option>Áncash</option>
-            <option>Apurímac</option>
-            <option>Arequipa</option>
-            <option>Ayacucho</option>
-            <option>Cajamarca</option>
-            <option>Callao</option>
-            <option>Cusco</option>
-            <option>Huancavelica</option>
-            <option>Huánuco</option>
-            <option>Ica</option>
-            <option>Junín</option>
-            <option>La Libertad</option>
-            <option>Lambayeque</option>
-            <option>Lima</option>
-            <option>Loreto</option>
-            <option>Madre de Dios</option>
-            <option>Moquegua</option>
-            <option>Pasco</option>
-            <option>Piura</option>
-            <option>Puno</option>
-            <option>San Martín</option>
-            <option>Tacna</option>
-            <option>Tumbes</option>
-            <option>Ucayali</option>
-          </select>
+        <div class="kpi-grid">
+          <div class="value-box" style="border-left-color: var(--danger)">
+            <p class="number" id="kpi-obras">—</p>
+            <p class="label">Obras analizadas por el modelo</p>
+            <span class="sub" id="kpi-obras-sub">total de obras visibles</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--gfp-red)">
+            <p class="number compact" id="kpi-inversion">—</p>
+            <p class="label">Inversión comprometida</p>
+            <span class="sub" id="kpi-inversion-sub">costo actualizado sin duplicar CUI</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--amber)">
+            <p class="number compact" id="kpi-saldo">—</p>
+            <p class="label">Saldo por ejecutar</p>
+            <span class="sub" id="kpi-saldo-sub">saldo por ejecutar</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--sky)">
+            <p class="number compact" id="kpi-personas">—</p>
+            <p class="label">Población potencialmente afectada</p>
+            <span class="sub source-note" id="kpi-personas-sub">Fuente: SSI</span>
+          </div>
         </div>
-
-        <div class="filter-field">
-          <label for="nivel">Nivel de gobierno</label>
-          <select id="nivel">
-            <option>Todos</option>
-            <option>Gobierno nacional</option>
-            <option>Gobierno regional</option>
-            <option>Gobierno local</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="sector">Sector</label>
-          <select id="sector">
-            <option>Todos</option>
-            <option>Transporte</option>
-            <option>Saneamiento</option>
-            <option>Salud</option>
-            <option>Educación</option>
-            <option>Riego</option>
-            <option>Otros</option>
-          </select>
-        </div>
-
-        <div class="filter-field" hidden>
-          <label for="causa">Causa principal</label>
-          <select id="causa">
-            <option>Todas</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="costo">Obras con probabilidad de paralización</label>
-          <select id="costo">
-            <option value="todos">Todos</option>
-            <option value="rango-50-plus">&gt; 50 millones</option>
-            <option value="rango-20-50">&gt; 20 - 50 millones</option>
-            <option value="rango-5-20">&gt; 5 - 20 millones</option>
-            <option value="rango-1-5">&gt; 1 - 5 millones</option>
-            <option value="rango-1">&lt;= 1 millón</option>
-            <option value="sin-costo">Sin costo disponible</option>
-          </select>
-        </div>
-
-        <div class="filter-field" hidden>
-          <label for="tiempo-paralizado">Tiempo paralizado</label>
-          <select id="tiempo-paralizado">
-            <option value="todos">Todos</option>
-            <option value="0-6">Hasta 6 meses</option>
-            <option value="6-12">&gt; 6 - 12 meses</option>
-            <option value="12-24">&gt; 1 - 2 años</option>
-            <option value="24-36">&gt; 2 - 3 años</option>
-            <option value="36-plus">&gt; 3 años</option>
-            <option value="sin-fecha">Sin datos disponibles</option>
-          </select>
-        </div>
-
-        <div class="filter-field" hidden>
-          <label for="clasificacion-obras">Priorización</label>
-          <select id="clasificacion-obras" aria-label="Priorización">
-            <option value="todos">Todas</option>
-            <option value="reactivacion">Obras a reactivar (Ley 31589)</option>
-            <option value="fen">Obras a reactivar Fenómeno El Niño</option>
-            <option value="mayor_costo">Obras con mayor Costo Actualizado</option>
-          </select>
-        </div>
-
-        <button class="btn btn-block filter-action" id="btn-limpiar" type="button">Limpiar filtros</button>
-      </aside>
+      </div>
 
       <main>
         <div class="dashboard-grid">
@@ -3106,51 +3136,19 @@
             </div>
           </section>
 
-          <section class="panelbox" hidden>
-            <h3 class="section-title">Causas de paralización</h3>
-            <div class="chart-bars" id="causes-chart"></div>
-          </section>
+
         </div>
 
         <p class="map-note map-note-below" id="model-base-note">Base del modelo: noviembre de 2026 · Seguimiento de obras públicas.</p>
 
-        <div class="filter-status" id="filter-status" aria-live="polite">
-          <div class="filter-status-main">
-            <strong>Vista filtrada</strong>
-            <span id="filter-chips"></span>
-          </div>
-        </div>
 
-        <div class="kpi-grid">
-          <div class="value-box" style="border-left-color: var(--danger)">
-            <p class="number" id="kpi-obras">—</p>
-            <p class="label">Obras analizadas por el modelo</p>
-            <span class="sub" id="kpi-obras-sub">total de obras visibles</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--gfp-red)">
-            <p class="number compact" id="kpi-inversion">—</p>
-            <p class="label">Inversión comprometida</p>
-            <span class="sub" id="kpi-inversion-sub">costo actualizado sin duplicar CUI</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--amber)">
-            <p class="number compact" id="kpi-saldo">—</p>
-            <p class="label">Saldo por ejecutar</p>
-            <span class="sub" id="kpi-saldo-sub">saldo por ejecutar</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--sky)">
-            <p class="number compact" id="kpi-personas">—</p>
-            <p class="label">Población potencialmente afectada</p>
-            <span class="sub source-note" id="kpi-personas-sub">Fuente: SSI</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--green)">
-            <p class="number" id="kpi-regionales">—</p>
-            <p class="label">Obras de nivel subnacional</p>
-            <span class="sub" id="kpi-regionales-sub">Cargando indicadores</span>
-          </div>
-        </div>
 
       </main>
     </div>
+          <section class="panelbox dashboard-causes" hidden>
+            <h3 class="section-title">Causas de paralización</h3>
+            <div class="chart-bars" id="causes-chart"></div>
+          </section>
     <footer class="footer-simple">GFP Subnacional | Alertas de Obras Públicas Paralizadas</footer>
   </section>
 
@@ -3361,7 +3359,7 @@
     </section>
   </div>
 
-  <script src="assets/institucional.js?v=20261204-institutional1"></script>
+  <script src="assets/institucional.js?v=20261204-institutional2"></script>
   <!-- institutional-footer:start -->
   <footer class="gfp-institution-footer" id="contacto-institucional" aria-label="Contacto institucional del Programa GFP Subnacional">
     <div class="gfp-institution-container gfp-institution-footer-main">
@@ -3516,8 +3514,6 @@
       inversion: document.getElementById("kpi-inversion"),
       saldo: document.getElementById("kpi-saldo"),
       personas: document.getElementById("kpi-personas"),
-      regionales: document.getElementById("kpi-regionales"),
-      regionalesSub: document.getElementById("kpi-regionales-sub")
     };
     let activePopupWork = null;
     let satelliteMap = null;
@@ -4020,9 +4016,6 @@
       const investment = window.OBRAS_INDICADORES.financial(visibleWorks, "investmentCost");
       const saldo = window.OBRAS_INDICADORES.financial(visibleWorks, "investmentSaldo");
       const people = adjustedPopulation(visibleWorks);
-      const regionalGov = visibleWorks.filter((work) => normalizeSearch(work.nivel) === "gobierno regional").length;
-      const localGov = visibleWorks.filter((work) => normalizeSearch(work.nivel) === "gobierno local").length;
-      const regional = regionalGov + localGov;
       const scoped = getActiveFilters().length > 0 ? "según filtros activos" : "total de obras visibles";
 
       kpiEls.obras.textContent = visibleWorks.length.toLocaleString("es-PE");
@@ -4036,8 +4029,6 @@
       document.getElementById("kpi-saldo-sub").textContent = `Sin duplicar CUI · ${saldo.missing} inversiones sin saldo disponible`;
       document.getElementById("kpi-inversion-sub").textContent = investment.missing ? `Sin duplicar CUI · ${investment.missing} sin costo disponible` : "costo actualizado sin duplicar CUI";
       document.getElementById("kpi-personas-sub").textContent = "Fuente: SSI";
-      kpiEls.regionales.textContent = regional.toLocaleString("es-PE");
-      kpiEls.regionalesSub.textContent = `${scoped} | GR: ${regionalGov.toLocaleString("es-PE")} | GL: ${localGov.toLocaleString("es-PE")}`;
     }
 
     function resetMapView() {

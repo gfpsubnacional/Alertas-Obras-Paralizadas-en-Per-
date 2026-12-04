@@ -12,7 +12,7 @@
 .gfp-tour-progress-track span{display:block;height:100%;border-radius:inherit;background:#d21e25;transition:width .26s ease}
 .gfp-tour-popover .driver-popover-progress-text{color:#526278;font-size:14px;font-weight:600;line-height:1.4}
 .gfp-tour-popover .driver-popover-navigation-btns{display:flex;gap:10px;float:none;justify-content:space-between}
-.gfp-tour-popover .driver-popover-navigation-btns button{flex:1;min-height:42px;margin:0;padding:10px 14px;border:1px solid #a6b9d0;border-radius:5px;background:#fff;color:#152c53;font:650 14px/1.4 "Segoe UI",Arial,sans-serif;text-shadow:none}
+.gfp-tour-popover .driver-popover-navigation-btns button{display:flex;align-items:center;justify-content:center;text-align:center;flex:1;min-height:42px;margin:0;padding:10px 14px;border:1px solid #a6b9d0;border-radius:5px;background:#fff;color:#152c53;font:650 14px/1.4 "Segoe UI",Arial,sans-serif;text-shadow:none}
 .gfp-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn{background:#d21e25;border-color:#d21e25;color:#fff}
 .gfp-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover{background:#b51c29;border-color:#b51c29}
 .gfp-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover{background:#edf3fa}
@@ -31,3 +31,5 @@
 @media(prefers-reduced-motion:reduce){
   .gfp-tour-progress-track span{transition:none}
 }
+
+.gfp-tour-popover .gfp-tour-help-icon{display:inline-block;width:26px;height:26px;vertical-align:middle;margin-inline:3px}

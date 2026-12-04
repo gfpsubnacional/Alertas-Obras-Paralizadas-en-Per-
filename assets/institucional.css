@@ -44,3 +44,18 @@
 .hero{--hero-panel-height:calc(var(--gfp-visible-height) - var(--hero-header-height,90px) - var(--gfp-institution-header-height) - 2 * var(--hero-space))}
 @media(max-width:1100px){.gfp-institution-header-inner{grid-template-columns:minmax(0,1fr) 240px;gap:18px}.gfp-institution-nav{gap:5px 13px}.gfp-institution-footer-main{grid-template-columns:1fr;gap:30px}.gfp-institution-logos{justify-content:center;gap:60px}.gfp-institution-contact address{text-align:center}.gfp-institution-contact address a,.gfp-institution-contact address p,.gfp-institution-socials{justify-content:center}}
 @media(max-width:767px){.gfp-institution-container{width:calc(100% - 40px)}.gfp-institution-header-inner{grid-template-columns:auto minmax(0,1fr);gap:12px}.gfp-institution-menu-toggle{display:flex;align-items:center;gap:7px;min-height:42px;margin:0;padding:6px 0;border:0;background:transparent;color:#1c4574;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}.gfp-institution-menu-toggle svg{width:19px;height:19px}.gfp-institution-nav{display:none;grid-column:1/-1;grid-row:2;padding-block:6px;gap:10px 18px}.gfp-institution-header.menu-open .gfp-institution-nav{display:flex}.gfp-institution-search{grid-column:2;grid-row:1}.gfp-institution-search input{padding-inline:10px}.gfp-institution-footer-main{padding-block:22px 28px;gap:28px}.gfp-institution-logo-gfp{display:none!important}.gfp-institution-logos{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;justify-items:center}.gfp-institution-logo-seco,.gfp-institution-logo-basel{width:100%;max-width:220px}.gfp-institution-contact address{font-size:14px}.gfp-institution-socials{gap:10px}.gfp-institution-legal-inner{flex-direction:column;gap:18px;text-align:center}.gfp-institution-legal-links{justify-content:center;gap:10px 20px}.gfp-institution-legal-links>span{width:100%}}
+
+/* Indicators belong to the filter column; the desktop map keeps a stable viewport area. */
+#tab-dashboard .dashboard-sidebar{display:grid;gap:12px;min-width:0;align-content:start}
+#tab-dashboard .dashboard-sidebar .kpi-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}
+#tab-dashboard .dashboard-sidebar .value-box{grid-column:auto;min-height:86px}
+#tab-dashboard .dashboard-sidebar .filter-status.active{margin:0;padding:9px;font-size:12px}
+#tab-dashboard>.dashboard-causes{width:calc(100% - 36px);max-width:1564px;margin:0 auto 18px}
+#tab-dashboard>.dashboard-causes[hidden]{display:none!important}
+@media(min-width:901px){
+  #tab-dashboard .layout-dashboard>main{position:sticky;top:calc(var(--gfp-sticky-header-height) + var(--gfp-institution-header-height) + 10px);align-self:start}
+}
+@media(max-width:900px){
+  #tab-dashboard .dashboard-sidebar .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tab-dashboard .dashboard-sidebar .value-box:last-child{grid-column:auto}
+}
