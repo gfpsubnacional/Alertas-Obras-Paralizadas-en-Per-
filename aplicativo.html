@@ -4,31 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alertas Tempranas de Obras Públicas Paralizadas</title>
-  <base href="./">
-  <script>
-    const gfpApplicationBase = new URL("./", window.location.href);
-    document.querySelector("base").href = gfpApplicationBase.href;
-    function gfpSectionFromLocation() {
-      return window.location.pathname.match(/\/(alertas|paralizadas)\/?$/)?.[1]
-        || (new URLSearchParams(window.location.search).get("seccion") === "paralizadas" ? "paralizadas" : "alertas");
-    }
-    function gfpUpdateSectionIdentity(section) {
-      const title = section === "paralizadas"
-        ? "Obras Públicas Paralizadas en el Perú"
-        : "Alertas Tempranas de Obras Públicas Paralizadas en el Perú";
-      const heading = document.querySelector(".gfp-header-title");
-      if (heading) heading.textContent = title;
-      document.title = title;
-      if (!/^https?:$/.test(window.location.protocol)) return;
-      const url = new URL(section + "/", gfpApplicationBase);
-      url.search = window.location.search;
-      url.searchParams.delete("seccion");
-      url.searchParams.delete("v");
-      url.hash = window.location.hash;
-      if (url.href !== window.location.href) history.replaceState(history.state, "", url.href);
-    }
-    gfpUpdateSectionIdentity(gfpSectionFromLocation());
-  </script>
   <meta name="description" content="Explora el mapa de riesgo de paralización de obras públicas en el Perú, consulta obras paralizadas y revisa sus fuentes y documentos técnicos.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -2918,79 +2893,54 @@
       .hero-blue{padding:42px 16px 10px!important}
       .hero-blue h1{font-size:clamp(1.05rem,5.8vw,1.5rem)}
     }
-    .peru-map .map-popup.model-popup{width:min(355px,42%);height:min(560px,calc(100% - 16px));padding:16px 17px 12px;border:1px solid #c8d7e8;border-top:4px solid #195986;border-radius:12px;box-shadow:0 14px 34px #12274433}
-    .peru-map .map-popup.model-popup.active{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
-    .model-popup .popup-header{grid-template-columns:minmax(0,1fr) 78px;gap:12px;align-items:center;padding:14px 0 12px;border-bottom:1px solid #dce5f0}
-    .model-popup .popup-project-icon{display:none}
-    .model-popup .popup-heading h4{margin:0 0 8px;font-size:.88rem;line-height:1.35;font-weight:800}
-    .model-popup .popup-heading p{font-size:.7rem;line-height:1.4;color:#52677f}
-    .model-popup .popup-heading h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;max-height:4.9em;overflow:hidden}
-    .model-popup .popup-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-    .popup-risk{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:14px;min-width:0;text-align:center}
-    .popup-risk[hidden]{display:none}
-    .popup-probability{width:54px;height:54px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 13%,white);color:#122744;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-    .popup-risk-label{color:#344c68;font-size:10px;font-weight:700;line-height:1.2}
-    .model-popup .popup-facts{gap:8px;padding:13px 3px 4px 0;overflow-y:auto;overscroll-behavior:contain}
-    .popup-summary-heading{grid-column:1/-1;color:#195986;font-size:12px;font-weight:800;letter-spacing:.01em}
-    .model-popup .popup-fact,.model-popup .popup-fact.half{min-height:0;padding:0;border:1px solid #e0e7f0;border-radius:7px;background:#fff}
-    .model-popup .popup-fact-content{padding:8px 9px;gap:4px}
-    .model-popup .popup-fact-label{font-size:.68rem;color:#52677f}
-    .model-popup .popup-fact strong{font-size:.76rem;line-height:1.3;color:#17365b}
-    .model-popup .popup-fact-icon{background:#eff5fb}
-    .popup-more{grid-column:1/-1;border-top:1px solid #dce5f0;margin-top:5px;padding-top:8px}
-    .popup-more summary{cursor:pointer;color:#195986;font-size:.76rem;font-weight:800;line-height:1.4;padding:5px 2px}
-    .popup-more summary:focus-visible{outline:2px solid #195986;outline-offset:2px}
-    .popup-more-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:9px}
-    .popup-more-content .popup-links-row{grid-column:1/-1}
-    .popup-full-title{grid-column:1/-1;margin:0;padding:8px 9px;border-radius:7px;background:#f2f6fb;color:#17365b;font-size:.72rem;line-height:1.4;overflow-wrap:anywhere}
-    .model-popup .popup-action-row{margin-top:9px;padding-top:10px;border-top:1px solid #dce5f0}
-    @media(max-width:760px){
-      .peru-map .map-popup.model-popup{inset:auto 8px 8px;width:calc(100% - 16px);height:min(490px,78%);padding:13px 15px}
-      .model-popup .popup-header{padding-top:12px}
-      .model-popup .popup-heading h4{-webkit-line-clamp:2;max-height:2.7em}
-      .model-popup .popup-facts,.model-popup .popup-more-content{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
-      .model-popup .popup-fact,.model-popup .popup-fact.half{grid-column:1/-1;min-height:48px;height:auto;overflow:visible}
-    }
+    .map-popup .popup-header:has(.popup-probability:not([hidden])){grid-template-columns:34px minmax(0,1fr) 58px;align-items:center}
+    .popup-probability{width:52px;height:52px;margin-top:22px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 14%,white);color:#122744;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+    .popup-probability[hidden]{display:none}
   </style>
-  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-public1">
-  <link rel="stylesheet" href="assets/dashboard-help.css?v=20261204-public1">
+  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour-live1">
+  <link rel="stylesheet" href="assets/institucional.css?v=20261204-institutional1">
+  <link rel="stylesheet" href="assets/vendor/driverjs/driver.css?v=1.14.0">
+  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour-live1">
 </head>
 <body class="loading-kpis">
+  <!-- institutional-header:start -->
+  <div class="gfp-institution-header">
+    <div class="gfp-institution-container gfp-institution-header-inner">
+      <button class="gfp-institution-menu-toggle" type="button" aria-label="Menú GFP" aria-expanded="false" aria-controls="gfp-institution-links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menú GFP</span></button>
+      <nav class="gfp-institution-nav" id="gfp-institution-links" aria-label="Navegación del Programa GFP Subnacional">
+        <a href="https://www.gfpsubnacional.pe/">Inicio</a>
+        <a href="https://www.gfpsubnacional.pe/aula-gfp/">Aula GFP</a>
+        <a href="https://www.gfpsubnacional.pe/eventos/">Eventos</a>
+        <a href="https://www.gfpsubnacional.pe/publicaciones/">Publicaciones</a>
+        <a href="https://www.gfpsubnacional.pe/boletines/">Boletines</a>
+        <a href="https://www.gfpsubnacional.pe/noticias/">Noticias</a>
+        <a href="https://www.gfpsubnacional.pe/nosotros/">Nosotros</a>
+        <a href="#contacto-institucional" data-institution-contact>Contacto</a>
+      </nav>
+      <form class="gfp-institution-search" role="search" action="https://www.gfpsubnacional.pe/" method="get">
+        <label class="gfp-institution-sr" for="gfp-institution-search">Buscar cursos en GFP Subnacional</label>
+        <input id="gfp-institution-search" type="search" name="s" placeholder="Buscar cursos">
+        <button type="submit" aria-label="Buscar cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      </form>
+    </div>
+  </div>
+  <!-- institutional-header:end -->
   <header class="gfp-header">
     <div class="gfp-header-top">
       <nav aria-label="Navegación principal">
         <ul class="nav-tabs">
-          <li><a class="gfp-header-home" href="./?v=20261204-rutas1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a class="gfp-header-home" href="./?v=20261204-tour-live1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
           <li><button class="active" data-tab="dashboard" type="button" aria-current="page">Dashboard</button></li>
           <li><button data-tab="reportes" type="button">Descargables</button></li>
-          <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Cómo usar el aplicativo" aria-expanded="false" aria-controls="dashboard-help-panel"><span aria-hidden="true">?</span></button></li>
+          <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Ver tutorial del Dashboard" title="Ver tutorial del Dashboard" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button></li>
         </ul>
       </nav>
     </div>
     <h1 class="gfp-header-title">Alertas Tempranas de Obras Públicas Paralizadas en el Perú</h1>
-    <script>gfpUpdateSectionIdentity(gfpSectionFromLocation());</script>
   </header>
 
   <section id="tab-dashboard" class="tab-panel active">
-    <dialog class="dashboard-help" id="dashboard-help-panel" aria-labelledby="dashboard-help-title">
-      <div class="dashboard-help-clip">
-        <section class="dashboard-help-card" aria-labelledby="dashboard-help-title">
-          <div class="dashboard-help-heading"><h2 id="dashboard-help-title">¿Cómo usar el aplicativo?</h2><button class="dashboard-help-close" id="dashboard-help-close" type="button" aria-label="Cerrar ayuda">×</button></div>
-          <div class="dashboard-help-tabs" role="tablist" aria-label="Pasos para usar el aplicativo">
-            <button id="dashboard-help-tab1" type="button" role="tab" aria-controls="dashboard-help-step1" aria-selected="true" data-help-step="0">Paso 1</button>
-            <button id="dashboard-help-tab2" type="button" role="tab" aria-controls="dashboard-help-step2" aria-selected="false" tabindex="-1" data-help-step="1">Paso 2</button>
-          </div>
-          <div class="dashboard-help-step" id="dashboard-help-step1" role="tabpanel" aria-labelledby="dashboard-help-tab1">
-          <div class="dashboard-help-copy"><h3>Encuentra tu territorio</h3><p>En Alertas, elige un departamento. Acota por sector, nivel de gobierno o probabilidad de paralización, o busca una obra por nombre o CUI.</p><button class="dashboard-help-next" type="button" data-help-go="1">Ver paso 2</button></div>
-            <figure><img src="assets/inicio/guia-filtros.webp" width="1000" height="650" loading="lazy" alt="Captura del aplicativo con el departamento Piura seleccionado y las obras visibles en el mapa."><figcaption>Ejemplo: filtrar Piura en Alertas. Vista satelital: Esri, Maxar, Earthstar Geographics.</figcaption></figure>
-          </div>
-          <div class="dashboard-help-step" id="dashboard-help-step2" role="tabpanel" aria-labelledby="dashboard-help-tab2" hidden>
-            <div class="dashboard-help-copy"><h3>Conoce qué hay detrás del punto</h3><p>Selecciona una obra en el mapa para revisar su probabilidad estimada, entidad responsable, inversión y avance.</p><button class="dashboard-help-next" type="button" data-help-go="0">Volver al paso 1</button></div>
-            <figure><img src="assets/inicio/guia-ficha.webp" width="1000" height="650" loading="lazy" alt="Captura de la ficha de una obra de agua potable y saneamiento en Bernal, Piura."><figcaption>Ejemplo: agua potable y saneamiento en Bernal, Piura. Base: noviembre de 2026. Vista satelital: Esri, Maxar, Earthstar Geographics.</figcaption></figure>
-          </div>
-        </section>
-      </div>
-    </dialog>
+    <p id="dashboard-tour-status" class="tour-status" role="status" aria-live="polite"></p>
 
     <div class="layout-dashboard">
       <aside class="well-panel" aria-labelledby="filters-heading">
@@ -3133,7 +3083,7 @@
                       <h4 id="popup-title">Selecciona una obra</h4>
                       <p id="popup-subtitle">Haz clic en un punto del mapa.</p>
                     </div>
-                    <div class="popup-risk" id="popup-risk" hidden><span class="popup-probability" id="popup-probability"><span id="popup-probability-value"></span></span><span class="popup-risk-label">Probabilidad estimada<br>de que se paralice</span></div>
+                    <div class="popup-probability" id="popup-probability" hidden aria-label="Probabilidad estimada por el modelo"><span id="popup-probability-value"></span></div>
                   </div>
                   <div class="popup-facts" id="popup-facts"></div>
                   <div class="popup-action-row">
@@ -3409,6 +3359,39 @@
     </section>
   </div>
 
+  <script src="assets/institucional.js?v=20261204-institutional1"></script>
+  <!-- institutional-footer:start -->
+  <footer class="gfp-institution-footer" id="contacto-institucional" aria-label="Contacto institucional del Programa GFP Subnacional">
+    <div class="gfp-institution-container gfp-institution-footer-main">
+      <div class="gfp-institution-logos" aria-label="Instituciones del programa">
+        <a class="gfp-institution-logo-gfp" href="https://www.gfpsubnacional.pe/"><img src="assets/logo-gfp-blanco.png" width="114" height="92" loading="lazy" alt="Programa GFP Subnacional"></a>
+        <a class="gfp-institution-logo-seco" href="https://cooperacionsuiza.pe/seco" target="_blank" rel="noopener"><img src="assets/logo-seco-embajada-blanco.png" width="768" height="294" loading="lazy" alt="Suiza: Embajada en el Perú y Secretaría de Estado para Asuntos Económicos SECO"></a>
+        <a class="gfp-institution-logo-basel" href="https://baselgovernance.org" target="_blank" rel="noopener"><img src="assets/logo-basel-blanco.png" width="600" height="113" loading="lazy" alt="Basel Institute on Governance"></a>
+      </div>
+      <div class="gfp-institution-contact">
+        <address>
+          <a href="tel:+5116851622"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 3 5-2 2c1 3 3 5 6 6l2-2 5 3c-1 5-4 5-8 3C6 17 3 13 2 7c0-3 1-4 4-4Z"/></svg><span>(511)6851622</span></a>
+          <a href="mailto:comunicacionesgfp@gfpsubnacional.pe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 5 10 8L22 5"/></svg><span>comunicacionesgfp@gfpsubnacional.pe</span></a>
+          <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Avenida Jorge Basadre 870, San Isidro.<br>Lima - Perú Código Postal: 15036</span></p>
+        </address>
+        <nav class="gfp-institution-socials" aria-label="Redes sociales del Programa GFP Subnacional">
+          <a class="gfp-social-facebook" href="https://web.facebook.com/GFPsubnacional" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/institucional/facebook.svg" width="15" height="15" loading="lazy" alt=""></a>
+          <a class="gfp-social-youtube" href="https://www.youtube.com/channel/UCuFvzdjqfyI1cpr-O_tB1Iw" target="_blank" rel="noopener" aria-label="YouTube"><img src="assets/institucional/youtube.svg" width="15" height="15" loading="lazy" alt=""></a>
+          <a class="gfp-social-twitter" href="https://twitter.com/programa_gfp" target="_blank" rel="noopener" aria-label="X"><img src="assets/institucional/x-twitter.svg" width="15" height="15" loading="lazy" alt=""></a>
+          <a class="gfp-social-linkedin" href="https://www.linkedin.com/company/programa-gfp-subnacional" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/institucional/linkedin-in.svg" width="15" height="15" loading="lazy" alt=""></a>
+          <a class="gfp-social-instagram" href="https://www.instagram.com/gfpsubnacional" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/institucional/instagram.svg" width="15" height="15" loading="lazy" alt=""></a>
+          <a class="gfp-social-tiktok" href="https://www.tiktok.com/@gfpsubnacional" target="_blank" rel="noopener" aria-label="TikTok"><img src="assets/institucional/tiktok.svg" width="15" height="15" loading="lazy" alt=""></a>
+        </nav>
+      </div>
+    </div>
+    <div class="gfp-institution-legal">
+      <div class="gfp-institution-container gfp-institution-legal-inner">
+        <div class="gfp-institution-legal-links"><span>© Copyright 2026 GFP Subnacional</span><a href="https://www.gfpsubnacional.pe/terminos-y-condiciones/">Términos y Condiciones</a><a href="https://www.gfpsubnacional.pe/politica-de-privacidad/">Política de Privacidad</a></div>
+        <a class="gfp-institution-credit" href="http://www.piedra.pe" target="_blank" rel="noopener"><img src="assets/institucional/piedra.png" width="25" height="25" loading="lazy" alt=""><span>Diseñado por:<br><strong>piedra.pe</strong></span></a>
+      </div>
+    </div>
+  </footer>
+  <!-- institutional-footer:end -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="assets/google-earth-pro-captures.js?v=20260910"></script>
   <script src="assets/infobras-dates.js?v=20260910"></script>
@@ -3550,7 +3533,7 @@
     const modelWorkData = window.OBRAS_MODELO_NOVIEMBRE_DATA || {};
     const workData = {...originalWorkData, ...modelWorkData};
     const appParams = new URLSearchParams(window.location.search);
-    let activeUniverse = gfpSectionFromLocation() === "paralizadas" ? "alertas" : "modelo";
+    let activeUniverse = (document.documentElement.dataset.viewer || appParams.get("seccion")) === "paralizadas" ? "alertas" : "modelo";
     function matchesUniverse(work) {
       return activeUniverse === "modelo" ? work.universo === "modelo" : work.universo !== "modelo";
     }
@@ -3564,7 +3547,9 @@
     }
     function updateUniversePresentation() {
       const model = activeUniverse === "modelo";
-      gfpUpdateSectionIdentity(model ? "alertas" : "paralizadas");
+      const viewerTitle = model ? "Alertas Tempranas de Obras Públicas Paralizadas en el Perú" : "Obras Públicas Paralizadas en el Perú";
+      document.querySelector(".gfp-header-title").textContent = viewerTitle;
+      document.title = viewerTitle;
       filterControls.costo.previousElementSibling.textContent = model ? "Obras con probabilidad de paralización" : "Costo de la inversión";
       filterControls.costo.replaceChildren(new Option("Todos", "todos"), ...(model
         ? probabilityBands.map(([value, label]) => new Option(label, value))
@@ -4230,7 +4215,7 @@
         if (isLink) {
           return `<div class="popup-link-fact"><span class="popup-link-label"><span>${label}</span><i data-lucide="external-link" aria-hidden="true"></i></span><strong>${value}</strong></div>`;
         }
-        const displayLabel = label === "Coordenadas" ? "Fuente de ubicación" : label;
+        const displayLabel = label === "Coordenadas" ? "Ubicación" : label;
         const displayValue = label === "Población potencialmente afectada" && value === "No disponible con validación distrital" ? "No disponible" : value;
         const group = getFactGroup(label);
         return `<div class="popup-fact ${group} ${extraClass}"><span class="popup-fact-icon" aria-hidden="true"><i data-lucide="${getFactIcon(displayLabel)}"></i></span><span class="popup-fact-content"><span class="popup-fact-label">${displayLabel}</span><strong>${displayValue}</strong></span></div>`;
@@ -4251,15 +4236,6 @@
         .filter(([label]) => label.startsWith("Datos de "))
         .map((entry) => renderRow(entry))
         .join("");
-      if (activeUniverse === "modelo") {
-        const essentialLabels = new Set(["cui", "ubicacion", "monto actualizado", "avance fisico", "poblacion potencialmente afectada", "coordenadas"]);
-        const essentials = [...essentialLabels]
-          .filter((key) => byLabel.has(key)).map((key) => renderRow(byLabel.get(key), "half")).join("");
-        const remaining = entries.filter(([label]) => !essentialLabels.has(normalizeSearch(label)) && !label.startsWith("Datos de ") && normalizeSearch(label) !== "revision de ubicacion" && normalizeSearch(label) !== "probabilidad estimada por el modelo")
-          .map((entry) => renderRow(entry, "half")).join("");
-        return `<div class="popup-summary-heading">Datos principales</div>${essentials}
-          <details class="popup-more"><summary>Más detalles y fuentes</summary><div class="popup-more-content"><p class="popup-full-title"></p>${remaining}<div class="popup-links-row">${linkRows}</div></div></details>`;
-      }
       const rows = `
         ${popupSectionTitle("clipboard-list", "Datos generales")}
         ${identityRows}
@@ -4294,19 +4270,15 @@
       titleElement.style.fontSize = "";
       document.getElementById("popup-subtitle").textContent = work.subtitle;
       const probabilityBadge = document.getElementById("popup-probability");
-      const risk = document.getElementById("popup-risk");
       const probability = work.probabilidad_paralizacion;
-      risk.hidden = work.universo !== "modelo" || !Number.isFinite(probability);
-      mapPopup.classList.toggle("model-popup", work.universo === "modelo");
-      if (!risk.hidden) {
+      probabilityBadge.hidden = work.universo !== "modelo" || !Number.isFinite(probability);
+      if (!probabilityBadge.hidden) {
         document.getElementById("popup-probability-value").textContent = `${Math.round(probability * 100)}%`;
         probabilityBadge.style.setProperty("--probability-color", probabilityColors[getProbabilityBand(probability)]);
-        risk.title = `Probabilidad estimada de que se paralice: ${(probability * 100).toLocaleString("es-PE", {maximumFractionDigits:1})}%`;
-        risk.setAttribute("aria-label", risk.title);
+        probabilityBadge.title = `Probabilidad estimada por el modelo: ${(probability * 100).toLocaleString("es-PE", {maximumFractionDigits:1})}%`;
+        probabilityBadge.setAttribute("aria-label", probabilityBadge.title);
       }
       document.getElementById("popup-facts").innerHTML = renderFacts(work.facts);
-      const fullTitle = document.querySelector(".popup-full-title");
-      if (fullTitle) fullTitle.textContent = `Nombre completo: ${work.title}`;
       if (window.lucide) window.lucide.createIcons();
       const satelliteOpen = document.getElementById("satellite-open");
       if (satelliteOpen) {
@@ -4752,7 +4724,16 @@
       const workKey = findWorkKeyByShareId(params.get("obra"));
       if (!workKey) return;
       const work = workData[workKey];
-      if (!matchesUniverse(work)) setUniverse(work.universo === "modelo" ? "modelo" : "alertas");
+      if (!matchesUniverse(work)) {
+        if (document.documentElement.dataset.viewer) {
+          const target = new URL(work.universo === "modelo" ? "alertas/" : "paralizadas/", document.baseURI);
+          target.search = window.location.search;
+          target.searchParams.delete("seccion");
+          window.location.replace(target.href);
+          return;
+        }
+        setUniverse(work.universo === "modelo" ? "modelo" : "alertas");
+      }
       if (window.OBRAS_INDICADORES.hasCoordinates(work)) leafletMap.setView(work.latlng, Math.max(leafletMap.getZoom(), 13), { animate: false });
       openMapPopup(workKey);
       if (params.get("seguimiento") === "1") {
@@ -4850,7 +4831,81 @@
     if (requestedTab) document.querySelector(`[data-tab="${requestedTab}"]`).click();
     setTimeout(openSharedWorkFromUrl, 250);
 
+    // Keep Leaflet in sync with the map's viewport-based CSS height, including tab changes.
+    let adaptiveMapFrame = 0;
+    function resizeAdaptiveMap() {
+      cancelAnimationFrame(adaptiveMapFrame);
+      adaptiveMapFrame = requestAnimationFrame(() => {
+        if (!peruMap.offsetWidth || !peruMap.offsetHeight) return;
+        const overview = !activePopupWork && !getActiveFilters().length && leafletMap.getZoom() <= leafletMap.getMinZoom() + 0.01;
+        leafletMap.invalidateSize({pan:false});
+        leafletMap.setMinZoom(leafletMap.getBoundsZoom(initialMapBounds, false, L.point(72,72)));
+        if (overview) leafletMap.fitBounds(initialMapBounds, {padding:[36,36], animate:false});
+        fitMapPopup();
+      });
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(resizeAdaptiveMap).observe(peruMap);
+    else window.addEventListener('resize', resizeAdaptiveMap);
+
+    // The tour reuses the same map, filters and work card, and restores the user's query on exit.
+    function tourExampleForViewer() {
+      if (activeUniverse === "modelo" && workData.infobras_102135?.universo === "modelo") return "infobras_102135";
+      const keys = Object.keys(workData).filter(key => matchesUniverse(workData[key]) && window.OBRAS_INDICADORES.hasCoordinates(workData[key]));
+      return keys.find(key => workData[key].region === "Piura") || keys[0];
+    }
+    window.gfpDashboardTour = Object.freeze({
+      get viewer() { return activeUniverse === "modelo" ? "alertas" : "paralizadas"; },
+      get exampleRegion() { return workData[tourExampleForViewer()]?.region || "Piura"; },
+      capture() {
+        leafletMap.stop();
+        const center = leafletMap.getCenter();
+        return {
+          universe: activeUniverse,
+          filters: Object.fromEntries(Object.entries(filterControls).map(([key, field]) => [key, field.value])),
+          center: [center.lat, center.lng], zoom: leafletMap.getZoom(),
+          popupWork: activePopupWork, popupScroll: mapPopup.scrollTop,
+          legendOpen: mapLegend.classList.contains("is-open")
+        };
+      },
+      preview(view) {
+        clearTimeout(keywordInputTimer);
+        const tourExampleKey = tourExampleForViewer();
+        const tourExample = workData[tourExampleKey];
+        const defaults = {keyword:"", departamento:"Todos", nivel:"Todos", sector:"Todos", causa:"Todas", costo:"todos", tiempo:"todos", clasificacion:"todos"};
+        for (const [key, value] of Object.entries(defaults)) filterControls[key].value = value;
+        if (view !== "overview" && [...filterControls.departamento.options].some(option => option.value === tourExample?.region)) {
+          filterControls.departamento.value = tourExample.region;
+        }
+        closeMapPopup();
+        setMapLegendOpen(view === "map");
+        applyFilters();
+        leafletMap.stop();
+        const demoPoints = Object.values(workData).filter(work => matchesFilter(work) && window.OBRAS_INDICADORES.hasCoordinates(work)).map(work => work.latlng);
+        if (demoPoints.length) leafletMap.fitBounds(demoPoints, {padding:[48,48], maxZoom:7, animate:false});
+        if (view === "detail" && tourExample) {
+          leafletMap.setView(tourExample.latlng, Math.max(initialMapZoom, 10), {animate:false});
+          openMapPopup(tourExampleKey);
+        }
+      },
+      restore(saved) {
+        if (!saved) return;
+        clearTimeout(keywordInputTimer);
+        if (activeUniverse !== saved.universe) setUniverse(saved.universe);
+        for (const [key, value] of Object.entries(saved.filters)) filterControls[key].value = value;
+        closeMapPopup();
+        applyFilters();
+        leafletMap.stop();
+        leafletMap.setView(saved.center, saved.zoom, {animate:false});
+        setMapLegendOpen(saved.legendOpen);
+        if (saved.popupWork && workData[saved.popupWork]) {
+          openMapPopup(saved.popupWork);
+          mapPopup.scrollTop = saved.popupScroll;
+        }
+      }
+    });
+
   </script>
-  <script src="assets/dashboard-help.js?v=20261204-public1" defer></script>
+  <script src="assets/vendor/driverjs/driver.js.iife.js?v=1.14.0" defer></script>
+  <script src="assets/dashboard-tour.js?v=20261204-tour-live1" defer></script>
 </body>
 </html>

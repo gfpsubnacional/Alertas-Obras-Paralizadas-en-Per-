@@ -1,0 +1,46 @@
+@font-face{font-family:GFPInstitutionalHind;src:url("institucional/hind-regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+:root{--gfp-visible-height:100svh;--gfp-sticky-header-height:90px;--gfp-institution-header-height:62px}
+.gfp-institution-header,.gfp-institution-footer{position:static;inset:auto;box-sizing:border-box;font-family:GFPInstitutionalHind,"Segoe UI",Arial,sans-serif;font-weight:400;letter-spacing:normal;line-height:1.5}
+.gfp-institution-header *,.gfp-institution-footer *{box-sizing:border-box}
+.gfp-institution-container{width:min(1280px,calc(100% - 48px));margin-inline:auto}
+.gfp-institution-header{background:#fff;color:#1c4574}
+.gfp-institution-header-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,300px);align-items:center;gap:28px;min-height:62px;padding-block:10px}
+.gfp-institution-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.gfp-institution-menu-toggle{display:none}
+.gfp-institution-nav a{color:#1c4574;font-size:14px;text-decoration:none;white-space:nowrap}
+.gfp-institution-nav a:hover{color:#ea232b;text-decoration:underline;text-underline-offset:5px}
+.gfp-institution-search{display:flex;min-width:0;height:42px;margin:0;overflow:hidden;border-radius:100px;background:#f0f2f4}
+.gfp-institution-search input{min-width:0;width:100%;height:42px;margin:0;padding:10px 14px;border:0;border-radius:0;outline-offset:-3px;background:transparent;color:#1c4574;font:inherit;font-size:14px}
+.gfp-institution-search button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;margin:0;padding:0;border:0;border-radius:0;background:#1c4574;color:#fff;cursor:pointer}
+.gfp-institution-search button:hover{background:#d21e25}
+.gfp-institution-search svg{width:18px;height:18px}
+.gfp-institution-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gfp-institution-header a:focus-visible,.gfp-institution-footer a:focus-visible,.gfp-institution-search button:focus-visible{outline:3px solid #f89c4d;outline-offset:4px}
+.gfp-institution-footer{background:#152c53;color:#fff;padding-top:16px;scroll-margin-top:calc(var(--gfp-sticky-header-height) + 12px)}
+.gfp-institution-footer-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);align-items:center;gap:70px;padding-block:25px 32px}
+.gfp-institution-logos{display:flex;justify-content:space-between;align-items:center;gap:35px}
+.gfp-institution-logos a{display:block;flex:0 1 auto}
+.gfp-institution-logos img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.gfp-institution-logo-gfp{width:100px}.gfp-institution-logo-seco{width:235px}.gfp-institution-logo-basel{width:220px}
+.gfp-institution-contact address{display:flex;flex-direction:column;gap:9px;font-style:normal;font-size:14px;text-align:right}
+.gfp-institution-contact address a,.gfp-institution-contact address p{display:flex;justify-content:flex-end;gap:9px;align-items:flex-start;margin:0;color:#fff;text-decoration:none;overflow-wrap:anywhere}
+.gfp-institution-contact address svg{flex:0 0 14px;width:14px;height:14px;margin-top:3px}
+.gfp-institution-socials{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.gfp-institution-socials a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1c4574}
+.gfp-institution-socials img{display:block;width:15px;height:15px;max-width:none;filter:brightness(0) invert(1)}
+.gfp-institution-socials a:hover{outline:1px solid #fff;outline-offset:2px}
+.gfp-institution-socials .gfp-social-facebook{background:#1877f2}.gfp-institution-socials .gfp-social-youtube{background:#cd201f}.gfp-institution-socials .gfp-social-twitter{background:#000}.gfp-institution-socials .gfp-social-linkedin{background:#0a66c2}.gfp-institution-socials .gfp-social-instagram{background:#b72f8b}.gfp-institution-socials .gfp-social-tiktok{background:#000}
+.gfp-institution-legal{border-top:1px solid #ffffff26;padding:15px 0}
+.gfp-institution-legal-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.gfp-institution-legal-links{display:flex;flex-wrap:wrap;gap:9px 22px;font-size:14px}
+.gfp-institution-footer a{color:inherit}
+.gfp-institution-legal-links a{text-decoration:none}.gfp-institution-legal-links a:hover{text-decoration:underline}
+.gfp-institution-credit{display:flex;gap:10px;align-items:center;font-size:12px;line-height:1.25;text-decoration:none;white-space:nowrap}
+.gfp-institution-credit img{width:25px;height:auto}.gfp-institution-credit strong{font-size:14px;font-weight:400}
+/* The application header alone stays sticky; the new institutional sections remain in document flow. */
+#tab-dashboard .map-wrap{height:auto;min-height:0}
+#tab-dashboard .peru-map:not(.fullscreen-map){height:max(180px,calc(var(--gfp-visible-height) - var(--gfp-sticky-header-height) - var(--gfp-institution-header-height) - 50px));min-height:0}
+#tab-dashboard .peru-map.fullscreen-map{height:var(--gfp-visible-height);min-height:0}
+.hero{--hero-panel-height:calc(var(--gfp-visible-height) - var(--hero-header-height,90px) - var(--gfp-institution-header-height) - 2 * var(--hero-space))}
+@media(max-width:1100px){.gfp-institution-header-inner{grid-template-columns:minmax(0,1fr) 240px;gap:18px}.gfp-institution-nav{gap:5px 13px}.gfp-institution-footer-main{grid-template-columns:1fr;gap:30px}.gfp-institution-logos{justify-content:center;gap:60px}.gfp-institution-contact address{text-align:center}.gfp-institution-contact address a,.gfp-institution-contact address p,.gfp-institution-socials{justify-content:center}}
+@media(max-width:767px){.gfp-institution-container{width:calc(100% - 40px)}.gfp-institution-header-inner{grid-template-columns:auto minmax(0,1fr);gap:12px}.gfp-institution-menu-toggle{display:flex;align-items:center;gap:7px;min-height:42px;margin:0;padding:6px 0;border:0;background:transparent;color:#1c4574;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}.gfp-institution-menu-toggle svg{width:19px;height:19px}.gfp-institution-nav{display:none;grid-column:1/-1;grid-row:2;padding-block:6px;gap:10px 18px}.gfp-institution-header.menu-open .gfp-institution-nav{display:flex}.gfp-institution-search{grid-column:2;grid-row:1}.gfp-institution-search input{padding-inline:10px}.gfp-institution-footer-main{padding-block:22px 28px;gap:28px}.gfp-institution-logo-gfp{display:none!important}.gfp-institution-logos{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;justify-items:center}.gfp-institution-logo-seco,.gfp-institution-logo-basel{width:100%;max-width:220px}.gfp-institution-contact address{font-size:14px}.gfp-institution-socials{gap:10px}.gfp-institution-legal-inner{flex-direction:column;gap:18px;text-align:center}.gfp-institution-legal-links{justify-content:center;gap:10px 20px}.gfp-institution-legal-links>span{width:100%}}

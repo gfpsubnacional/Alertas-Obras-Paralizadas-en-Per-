@@ -1,12 +1,13 @@
 # Alertas de Obras Públicas Paralizadas
 
-Sitio público de Alertas Tempranas de Paralización de Obras Públicas en el Perú, del Programa GFP Subnacional. Incluye la página de inicio y el dashboard interactivo y se publica desde este repositorio mediante GitHub Pages.
+Sitio público de Alertas Tempranas de Paralización de Obras Públicas en el Perú, del Programa GFP Subnacional. Incluye la página de inicio y los visores interactivos y se publica desde este repositorio mediante GitHub Pages.
 
 ## Contenido
 
 - `index.html`: página de inicio que presenta la herramienta, sus usos, metodología y documentos de trabajo.
-- `alertas/` y `paralizadas/`: rutas públicas de cada sección. Ambas abren el mismo aplicativo, con la sección y el título correspondientes.
-- `aplicativo.html`: dashboard interactivo compartido; conserva los enlaces anteriores `?seccion=paralizadas`, `?vista=descargables` y `?obra=...`, y muestra la ruta pública de la sección activa.
+- `alertas/` y `paralizadas/`: visores independientes, generados desde el mismo aplicativo. El título de Paralizadas es «Obras Públicas Paralizadas en el Perú».
+- `scripts/build-viewers.mjs`: regenera las dos entradas estáticas después de editar `aplicativo.html` (`node scripts/build-viewers.mjs`).
+- `aplicativo.html`: dashboard interactivo y compatibilidad con enlaces antiguos; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
 - `assets/encabezado.css`: estilo común de la portada y del aplicativo, basado en el encabezado azul del dashboard. La casita «Inicio» vuelve a la portada.
 - `assets/inicio/`: estilos, mapa ligero, fotografías del equipo extraídas de los dos estudios y capturas reales del aplicativo. Ver su archivo de procedencia.
 - `assets/`: datos del mapa, fechas declaradas, geometrías, logos y capturas históricas verificadas.
@@ -28,6 +29,20 @@ Sitio público de Alertas Tempranas de Paralización de Obras Públicas en el Pe
 - Seguimiento satelital con Google, capturas históricas verificadas de Google Earth e imágenes históricas Esri cuando existen versiones diferenciables.
 - La sección de priorización de las 50 obras de mayor costo se conserva oculta.
 - Sección Descargables con documentos de referencia e historial mensual de bases y reportes.
+
+## Tutorial de los visores del Dashboard
+
+Los visores de Alertas y Obras paralizadas incluyen recorridos independientes de nueve pasos con Driver.js 1.14.0. Cada guía se limita a su visor; no existe un interruptor entre las dos vistas. Se muestra automáticamente una sola vez; el botón «?» permite repetirlo. Completarlo, omitirlo o cerrarlo conserva la preferencia en `localStorage`, con una clave independiente para este repositorio y para cada visor. El tour no se activa en la portada ni en Descargables.
+
+El visor de Alertas incorpora el filtro por probabilidad y la probabilidad en la cabecera de la ficha, según la versión pública vigente del aplicativo. Los botones de la portada abren cada visor mediante `/alertas/` o `/paralizadas/`. También se conservan los enlaces antiguos con `?seccion=alertas` o `?seccion=paralizadas`.
+
+El ejemplo utiliza las mismas funciones de filtros, mapa y fichas del aplicativo. Al salir se restauran la sección, filtros, encuadre del mapa y ficha que estaban abiertos. La librería y su licencia MIT se conservan en `assets/vendor/driverjs/`. Los estilos y la lógica están en `assets/dashboard-tour.css` y `assets/dashboard-tour.js`.
+
+## Elementos institucionales y mapa adaptable
+
+El menú superior y el pie proceden de los bloques de GFP Subnacional proporcionados por el usuario. Ambos se desplazan con el documento; únicamente el encabezado azul del aplicativo es sticky. Se mantienen en `partials/` y se incorporan a la portada y los visores al ejecutar `node scripts/build-viewers.mjs`.
+
+`assets/institucional.css` y `assets/institucional.js` ajustan la altura del mapa al alto visible de la ventana y a los encabezados. Los cambios de tamaño se sincronizan con Leaflet. La procedencia de los recursos está en `assets/institucional/PROCEDENCIA.md`.
 
 ## Uso
 
