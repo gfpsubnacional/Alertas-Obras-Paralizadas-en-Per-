@@ -45,7 +45,7 @@
 @media(max-width:1100px){.gfp-institution-header-inner{grid-template-columns:minmax(0,1fr) 240px;gap:18px}.gfp-institution-nav{gap:5px 13px}.gfp-institution-footer-main{grid-template-columns:1fr;gap:30px}.gfp-institution-logos{justify-content:center;gap:60px}.gfp-institution-contact address{text-align:center}.gfp-institution-contact address a,.gfp-institution-contact address p,.gfp-institution-socials{justify-content:center}}
 @media(max-width:767px){.gfp-institution-container{width:calc(100% - 40px)}.gfp-institution-header-inner{grid-template-columns:auto minmax(0,1fr);gap:12px}.gfp-institution-menu-toggle{display:flex;align-items:center;gap:7px;min-height:42px;margin:0;padding:6px 0;border:0;background:transparent;color:#1c4574;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}.gfp-institution-menu-toggle svg{width:19px;height:19px}.gfp-institution-nav{display:none;grid-column:1/-1;grid-row:2;padding-block:6px;gap:10px 18px}.gfp-institution-header.menu-open .gfp-institution-nav{display:flex}.gfp-institution-search{grid-column:2;grid-row:1}.gfp-institution-search input{padding-inline:10px}.gfp-institution-footer-main{padding-block:22px 28px;gap:28px}.gfp-institution-logo-gfp{display:none!important}.gfp-institution-logos{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;justify-items:center}.gfp-institution-logo-seco,.gfp-institution-logo-basel{width:100%;max-width:220px}.gfp-institution-contact address{font-size:14px}.gfp-institution-socials{gap:10px}.gfp-institution-legal-inner{flex-direction:column;gap:18px;text-align:center}.gfp-institution-legal-links{justify-content:center;gap:10px 20px}.gfp-institution-legal-links>span{width:100%}}
 
-/* The filter and indicator column scrolls independently on desktop. */
+/* Filter and indicator column: on desktop everything fits beside the map, without an inner scrollbar. */
 #tab-dashboard .dashboard-sidebar{display:grid;gap:12px;min-width:0;align-content:start}
 #tab-dashboard .dashboard-sidebar .kpi-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}
 #tab-dashboard .dashboard-sidebar .value-box{grid-column:auto;min-height:86px}
@@ -53,8 +53,33 @@
 #tab-dashboard>.dashboard-causes{width:calc(100% - 36px);max-width:1564px;margin:0 auto 18px}
 #tab-dashboard>.dashboard-causes[hidden]{display:none!important}
 @media(min-width:901px){
+  #tab-dashboard .layout-dashboard{grid-template-columns:280px minmax(0,1fr)}
   #tab-dashboard .layout-dashboard>main{position:static;align-self:start}
-  #tab-dashboard .dashboard-sidebar{max-height:calc(var(--gfp-visible-height) - var(--gfp-sticky-header-height) - var(--gfp-institution-header-height) - 28px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding-right:5px}
+  #tab-dashboard .dashboard-sidebar{max-height:none;overflow:visible;padding-right:0;gap:10px}
+
+  /* Filters: short-valued selects share a row; long-valued ones stay full width. */
+  #tab-dashboard .well-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:4px;align-items:end}
+  #tab-dashboard .well-panel>*{grid-column:1/-1}
+  #tab-dashboard .well-panel>.filter-field:has(#departamento),
+  #tab-dashboard .well-panel>.filter-field:has(#nivel),
+  #tab-dashboard .well-panel>.filter-field:has(#tiempo-paralizado),
+  #tab-dashboard .well-panel>.filter-field:has(#costo):has(~ .filter-field:not([hidden]) #tiempo-paralizado){grid-column:auto}
+  #tab-dashboard .well-panel .filter-field label{margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tab-dashboard .well-panel .filter-field select,#tab-dashboard .well-panel .filter-field input{height:28px;min-height:28px}
+  #tab-dashboard .well-panel select{appearance:none;-webkit-appearance:none;padding:0 14px 0 4px;font-size:11px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23475467' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;background-size:10px 6px}
+  /* Active filters are highlighted in place, so the separate "Vista filtrada" box is not needed here. */
+  #tab-dashboard .well-panel select:not(:has(option:first-child:checked)),
+  #tab-dashboard .well-panel input[type=search]:not(:placeholder-shown){border-color:#e0a630;background-color:#fff7e6}
+  #tab-dashboard .dashboard-sidebar .filter-status{display:none!important}
+
+  /* Indicators as one compact list: label and value on one row, note below. */
+  #tab-dashboard .dashboard-sidebar .kpi-grid{gap:0;background:#fff;border:1px solid #dce3ec;border-radius:10px;overflow:hidden}
+  #tab-dashboard .dashboard-sidebar .value-box{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:8px;min-height:0;padding:5px 10px 5px 9px;border-radius:0;box-shadow:none;border-left-width:4px;border-bottom:1px solid #e8edf3}
+  #tab-dashboard .dashboard-sidebar .value-box:last-child{border-bottom:0}
+  #tab-dashboard .dashboard-sidebar .value-box .label{order:1;margin:0;font-size:10.5px;line-height:1.2}
+  #tab-dashboard .dashboard-sidebar .value-box .number,
+  #tab-dashboard .dashboard-sidebar .value-box .number.compact{order:2;font-size:17px;line-height:1.1;white-space:nowrap;overflow-wrap:normal;text-align:right}
+  #tab-dashboard .dashboard-sidebar .value-box .sub{order:3;grid-column:1/-1;margin-top:2px;font-size:10px;line-height:1.25;color:#667085}
 }
 @media(max-width:900px){
   #tab-dashboard .dashboard-sidebar .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
