@@ -154,11 +154,24 @@
     return resto ? `${textoAnios} y ${resto} ${resto === 1 ? 'mes' : 'meses'}` : textoAnios;
   }
 
-  function bloqueParalizacion(work) {
-    const texto = String(work.facts['Tiempo paralizado'] || '');
+  // Única fuente del tiempo de paralización: la base oficial del corte
+  // (fecha_inicio_max_interrupcion y "Tiempo paralizado" al día de corte).
+  // El popup y el visor satelital la muestran igual.
+  function datosParalizacion(work) {
+    const texto = String(work.facts?.['Tiempo paralizado'] || '');
     const match = texto.match(/^(\d+)\s+mes(?:es)?\s+al\s+(\d{2}\/\d{2}\/\d{4})/);
-    const desde = /^\d{4}-\d{2}/.test(work.fecha_inicio_max_interrupcion || '')
-      ? `${MESES[Number(work.fecha_inicio_max_interrupcion.slice(5, 7)) - 1]} ${work.fecha_inicio_max_interrupcion.slice(0, 4)}` : null;
+    const inicio = /^\d{4}-\d{2}/.test(work.fecha_inicio_max_interrupcion || '') ? work.fecha_inicio_max_interrupcion : null;
+    return {
+      texto,
+      meses: match ? Number(match[1]) : null,
+      corte: match ? match[2] : null,
+      desde: inicio ? `${MESES[Number(inicio.slice(5, 7)) - 1]} ${inicio.slice(0, 4)}` : null
+    };
+  }
+
+  function bloqueParalizacion(work) {
+    const {texto, meses: mesesBase, corte, desde} = datosParalizacion(work);
+    const match = mesesBase !== null;
     if (!match) {
       return `
         <section class="mp2-risk mp2-stop" style="--mp2-risk:${CONFIG.colorParalizada}">
@@ -169,8 +182,8 @@
           <p class="mp2-caption">No hay fecha de paralización registrada para calcular el tiempo.</p>
         </section>`;
     }
-    const meses = Number(match[1]);
-    const detalle = [meses >= 12 ? duracion(meses) : null, desde ? `desde ${desde}` : null, `al ${match[2]}`].filter(Boolean).join(' · ');
+    const meses = mesesBase;
+    const detalle = [meses >= 12 ? duracion(meses) : null, desde ? `desde ${desde}` : null, `al ${corte}`].filter(Boolean).join(' · ');
     return `
       <section class="mp2-risk mp2-stop" style="--mp2-risk:${CONFIG.colorParalizada}" aria-label="Tiempo paralizado: ${esc(texto)}">
         <div class="mp2-risk-top">
@@ -266,6 +279,8 @@
   window.GFPPanelObra = {
     nombreLegible,
     tituloLegible: (work) => nombreLegible(repararEnie(work.title || '', work)),
+    datosParalizacion,
+    duracion,
     resumenHTML: (work) => work.universo === 'modelo'
       ? (Number.isFinite(work.probabilidad_paralizacion) ? bloqueRiesgo(work.probabilidad_paralizacion) : '')
       : bloqueParalizacion(work) + bloqueCausa(work)

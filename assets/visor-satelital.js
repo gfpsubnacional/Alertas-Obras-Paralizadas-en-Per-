@@ -259,10 +259,36 @@
     });
   }
 
+  // La fecha de paralización del visor es la misma del popup: base oficial del corte.
+  // (Antes se priorizaba fecha_paralizacion_infobras de infobras-dates.js, que
+  // difiere de la base en 402 obras y solo registra el año en 306.)
+  function unificarParalizacion(work) {
+    const filas = [...(typeof satelliteWorkSummary !== 'undefined' ? satelliteWorkSummary.querySelectorAll('.satellite-data-row') : [])];
+    const fila = filas.find((f) => /paralizaci/i.test(f.querySelector('strong')?.textContent || ''));
+    if (!fila) return;
+    if (work.universo === 'modelo') {
+      fila.remove(); // obras en ejecución: no tienen fecha de paralización
+      return;
+    }
+    const panel = window.GFPPanelObra;
+    const datos = panel ? panel.datosParalizacion(work) : null;
+    const etiqueta = fila.querySelector('strong');
+    const valor = fila.querySelector('span');
+    if (etiqueta) etiqueta.textContent = 'Inicio de la paralización:';
+    if (!valor) return;
+    if (datos && datos.desde) {
+      const tiempo = datos.meses !== null ? `${datos.meses} ${datos.meses === 1 ? 'mes' : 'meses'} al ${datos.corte}` : '';
+      valor.innerHTML = `${esc(datos.desde)}${tiempo ? ` <small>(${esc(tiempo)} · base del corte)</small>` : ''}`;
+    } else {
+      valor.innerHTML = 'No registrada <small>(base del corte)</small>';
+    }
+  }
+
   window.openSatelliteModal = async function openSatelliteModalV2(work) {
     ocultarPeruSat();
     botonPeru.classList.remove('active');
     const resultado = originalOpen(work);
+    unificarParalizacion(work);
 
     const panel = window.GFPPanelObra;
     const titulo = q('#satellite-title');
