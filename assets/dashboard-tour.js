@@ -48,6 +48,8 @@
 
   function detailElement() {
     if (bridge.viewer === "alertas") return document.querySelector("#map-popup.mp2 .mp2-risk") || document.getElementById("popup-probability");
+    const paralizada = document.querySelector("#map-popup.mp2 .mp2-stop");
+    if (paralizada) return paralizada;
     const label = [...document.querySelectorAll('#popup-facts .popup-fact-label')]
       .find(item => item.textContent.includes('Monto actualizado'));
     return label?.closest('.popup-fact') || document.querySelector('#map-popup .popup-header');
@@ -97,7 +99,7 @@
         element: detailElement, view: 'detail',
         popover: {title: 'Conoce qué datos están detrás', description: alerts
           ? 'Al seleccionar una obra se abre su ficha. Puedes ver su <b>probabilidad estimada</b>. Asimismo, su entidad ejecutora, monto de inversión, avance y fuentes de información como Infobras o Invierte.pe.'
-          : 'Al seleccionar una obra se abre su ficha: <b>inversión, saldo, avance y causa de paralización</b>. Los enlaces permiten consultar las fuentes.', side: 'left'}
+          : 'Al seleccionar una obra se abre su ficha: <b>tiempo paralizado, causa de paralización</b>, inversión, saldo y avance. Los enlaces permiten consultar las fuentes.', side: 'left'}
       },
       {
         element: () => document.querySelector('#map-popup.mp2 .mp2-actions') || document.querySelector('.popup-action-row'), view: 'detail',

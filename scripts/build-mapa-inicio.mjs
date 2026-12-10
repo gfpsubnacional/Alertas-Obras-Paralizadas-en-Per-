@@ -47,7 +47,9 @@ function nombreLegible(texto) {
     const minus = palabra.toLocaleLowerCase('es-PE');
     if (i > 0 && CONECTORES.has(minus)) return minus;
     return minus.replace(/^([("«“]?)(\p{L})/u, (_, signo, letra) => signo + letra.toLocaleUpperCase('es-PE'));
-  }).join(' ');
+  }).join(' ')
+    // "Chachapoyas-bongara" -> "Chachapoyas-Bongara"
+    .replace(/(\p{L})([-/])(\p{Ll})/gu, (_, antes, signo, letra) => antes + signo + letra.toLocaleUpperCase('es-PE'));
 }
 
 // El popup muestra hasta 3 líneas; el nombre completo está en la ficha del dashboard.

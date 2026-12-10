@@ -1,10 +1,11 @@
 /*
- * Panel de obra (v2) para las alertas del modelo predictivo.
+ * Panel de obra (v2) para los visores de alertas del modelo y de obras paralizadas.
  *
- * Se carga después del script principal de aplicativo.html y reemplaza solo el
- * contenido del panel de las obras del universo "modelo". El panel de las obras
- * paralizadas sigue igual. Para volver al diseño anterior basta con quitar las
- * dos líneas que cargan panel-obra.css y panel-obra.js.
+ * Se carga después del script principal de aplicativo.html y reemplaza el
+ * contenido del panel de cada obra. En alertas destaca la probabilidad estimada;
+ * en obras paralizadas, el tiempo paralizado, la causa y la priorización. Para
+ * volver al diseño anterior basta con quitar las dos líneas que cargan
+ * panel-obra.css y panel-obra.js.
  */
 (() => {
   'use strict';
@@ -25,6 +26,13 @@
 
   const CONFIG = {
     baseModelo: 'noviembre de 2026',
+    corteParalizadas: 'noviembre de 2026',
+    priorizacion: {
+      reactivacion: 'Obra a reactivar (Ley 31589)',
+      fen: 'Reactivación por Fenómeno El Niño',
+      mayor_costo: 'Entre las de mayor costo actualizado'
+    },
+    colorParalizada: '#b91c1c',
     // Diferencia (en puntos) entre avance financiero estimado y avance físico
     // a partir de la cual el bloque de avance se muestra como alerta.
     brechaAlerta: 40,
@@ -92,7 +100,9 @@
       const minus = palabra.toLocaleLowerCase('es-PE');
       if (i > 0 && CONECTORES.has(minus)) return minus;
       return minus.replace(/^([("«“]?)(\p{L})/u, (_, signo, letra) => signo + letra.toLocaleUpperCase('es-PE'));
-    }).join(' ');
+    }).join(' ')
+      // "Chachapoyas-bongara" -> "Chachapoyas-Bongara"
+      .replace(/(\p{L})([-/])(\p{Ll})/gu, (_, antes, signo, letra) => antes + signo + letra.toLocaleUpperCase('es-PE'));
   }
 
   function soles(millones) {
@@ -133,6 +143,59 @@
       </section>`;
   }
 
+  // ---------- bloques para obras paralizadas ----------
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+
+  function duracion(meses) {
+    if (meses < 12) return `${meses} ${meses === 1 ? 'mes' : 'meses'}`;
+    const anios = Math.floor(meses / 12);
+    const resto = meses % 12;
+    const textoAnios = `${anios} ${anios === 1 ? 'año' : 'años'}`;
+    return resto ? `${textoAnios} y ${resto} ${resto === 1 ? 'mes' : 'meses'}` : textoAnios;
+  }
+
+  function bloqueParalizacion(work) {
+    const texto = String(work.facts['Tiempo paralizado'] || '');
+    const match = texto.match(/^(\d+)\s+mes(?:es)?\s+al\s+(\d{2}\/\d{2}\/\d{4})/);
+    const desde = /^\d{4}-\d{2}/.test(work.fecha_inicio_max_interrupcion || '')
+      ? `${MESES[Number(work.fecha_inicio_max_interrupcion.slice(5, 7)) - 1]} ${work.fecha_inicio_max_interrupcion.slice(0, 4)}` : null;
+    if (!match) {
+      return `
+        <section class="mp2-risk mp2-stop" style="--mp2-risk:${CONFIG.colorParalizada}">
+          <div class="mp2-risk-top">
+            <strong class="mp2-risk-value mp2-stop-na">Sin fecha</strong>
+            <span class="mp2-risk-badge">Obra paralizada</span>
+          </div>
+          <p class="mp2-caption">No hay fecha de paralización registrada para calcular el tiempo.</p>
+        </section>`;
+    }
+    const meses = Number(match[1]);
+    const detalle = [meses >= 12 ? duracion(meses) : null, desde ? `desde ${desde}` : null, `al ${match[2]}`].filter(Boolean).join(' · ');
+    return `
+      <section class="mp2-risk mp2-stop" style="--mp2-risk:${CONFIG.colorParalizada}" aria-label="Tiempo paralizado: ${esc(texto)}">
+        <div class="mp2-risk-top">
+          <strong class="mp2-risk-value">${fmtEntero.format(meses)} ${meses === 1 ? 'mes' : 'meses'}</strong>
+          <span class="mp2-risk-badge">Paralizada</span>
+        </div>
+        <p class="mp2-caption">Tiempo paralizado${detalle ? ` · ${esc(detalle)}` : ''}</p>
+      </section>`;
+  }
+
+  function bloqueCausa(work) {
+    const causa = work.facts['Causal de paralización'] || work.causa;
+    const etiquetas = (work.clasificaciones || []).map((c) => CONFIG.priorizacion[c]).filter(Boolean);
+    if (!causa && !etiquetas.length) return '';
+    const sustento = work.facts['Sustento documental']
+      ? `<details class="mp2-evidence"><summary>Sustento documental</summary><p>${esc(work.facts['Sustento documental'])}</p></details>` : '';
+    return `
+      <section class="mp2-cause">
+        ${causa ? `<p class="mp2-cause-label">Causa principal</p><p class="mp2-cause-text">${esc(causa)}</p>` : ''}
+        ${work.subcausa_paralizacion ? `<p class="mp2-cause-sub">${esc(work.subcausa_paralizacion)}</p>` : ''}
+        ${sustento}
+        ${etiquetas.length ? `<ul class="mp2-tags" aria-label="Priorización">${etiquetas.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
+      </section>`;
+  }
+
   function filaAvance(etiqueta, valor) {
     if (valor === null) return `<span>${etiqueta}</span><span class="mp2-bar mp2-bar-empty"></span><span class="mp2-bar-value">N/D</span>`;
     return `<span>${etiqueta}</span><span class="mp2-bar" role="img" aria-label="${etiqueta}: ${fmtPorcentaje.format(valor)}%"><span style="width:${valor}%"></span></span><span class="mp2-bar-value">${fmtPorcentaje.format(valor)}%</span>`;
@@ -162,7 +225,8 @@
     const contenido = vacio ? '<span class="mp2-na">No disponible</span>' : esc(valor);
     const titulo = opciones.title ? ` title="${esc(opciones.title)}"` : '';
     const nota = opciones.nota ? `<small>${esc(opciones.nota)}</small>` : '';
-    return `<div class="mp2-fact${opciones.ancho ? ' is-wide' : ''}"><dt>${etiqueta}</dt><dd${titulo}>${contenido}${nota}</dd></div>`;
+    const color = opciones.color && !vacio ? `<i class="mp2-swatch" style="background:${opciones.color}" title="Color del rango de costo en el mapa" aria-hidden="true"></i>` : '';
+    return `<div class="mp2-fact${opciones.ancho ? ' is-wide' : ''}"><dt>${etiqueta}</dt><dd${titulo}>${color}${contenido}${nota}</dd></div>`;
   }
 
   function bloqueDatos(work) {
@@ -176,7 +240,7 @@
         ${dato('CUI', f['CUI'] || work.investmentKey)}
         ${dato('Ubicación', ubicacion)}
         ${dato('Entidad', f['Entidad'] ? nombreLegible(f['Entidad']) : null)}
-        ${dato('Monto actualizado', soles(work.cost), {title: f['Monto actualizado']})}
+        ${dato('Monto actualizado', soles(work.cost), {title: f['Monto actualizado'], color: work.universo !== 'modelo' && typeof costColors === 'object' && typeof getCostClass === 'function' ? costColors[getCostClass(work.cost)] : null})}
         ${dato('Saldo por ejecutar', soles(work.saldo), {title: f['Saldo por ejecutar']})}
         ${dato('Población potencialmente afectada', poblacion)}
         ${dato('Nivel de gobierno', work.nivel)}
@@ -197,6 +261,15 @@
         ${enlaces.map(([nombre, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${nombre}<i data-lucide="external-link" aria-hidden="true"></i><span class="sr-only"> (abre en otra pestaña)</span></a>`).join('')}
       </nav>`;
   }
+
+  // Funciones que reutiliza el visor satelital (assets/visor-satelital.js).
+  window.GFPPanelObra = {
+    nombreLegible,
+    tituloLegible: (work) => nombreLegible(repararEnie(work.title || '', work)),
+    resumenHTML: (work) => work.universo === 'modelo'
+      ? (Number.isFinite(work.probabilidad_paralizacion) ? bloqueRiesgo(work.probabilidad_paralizacion) : '')
+      : bloqueParalizacion(work) + bloqueCausa(work)
+  };
 
   // ---------- contenedor ----------
   const body = document.createElement('div');
@@ -235,6 +308,10 @@
     const titulo = nombreLegible(tituloOriginal);
     const meta = [work.region, work.nivel, work.sector].filter(Boolean).map(nombreLegible).join(' · ');
     const probabilidad = work.probabilidad_paralizacion;
+    const esModelo = work.universo === 'modelo';
+    const pie = esModelo
+      ? `Base del modelo: ${CONFIG.baseModelo} · Ubicación referencial declarada por la entidad ejecutora.`
+      : `Corte: ${CONFIG.corteParalizadas} · Fuente: INFOBRAS, Invierte.pe y SSI · Ubicación referencial.`;
 
     body.innerHTML = `
       <header class="mp2-head">
@@ -245,12 +322,14 @@
         <h4 class="mp2-title" id="mp2-title">${esc(titulo)}</h4>
         <button type="button" class="mp2-title-toggle" aria-controls="mp2-title" aria-expanded="false" hidden>Ver nombre completo</button>
       </header>
-      ${Number.isFinite(probabilidad) ? bloqueRiesgo(probabilidad) : ''}
+      ${esModelo
+        ? (Number.isFinite(probabilidad) ? bloqueRiesgo(probabilidad) : '')
+        : bloqueParalizacion(work) + bloqueCausa(work)}
       ${bloqueAvance(work)}
       ${bloqueDatos(work)}
       ${bloqueEnlaces(work)}
       <div class="mp2-actions"></div>
-      <p class="mp2-footer">Base del modelo: ${CONFIG.baseModelo} · Ubicación referencial declarada por la entidad ejecutora.</p>`;
+      <p class="mp2-footer">${pie}</p>`;
 
     body.prepend(sheetToggle);
     body.querySelector('.mp2-close-slot').append(mapPopupClose);
@@ -311,15 +390,6 @@
     if (!mapPopup.contains(document.activeElement)) lastFocus = document.activeElement;
     originalOpen(workKey);
     if (!work) return;
-
-    if (work.universo !== 'modelo') {
-      // Obras paralizadas: se mantiene el panel original y se devuelven sus botones.
-      mapPopup.classList.remove('mp2', 'mp2-expanded');
-      devolverPrestados();
-      mapPopup.setAttribute('aria-labelledby', 'popup-title');
-      marcarObra(work);
-      return;
-    }
 
     render(work);
     mapPopup.classList.add('mp2');
