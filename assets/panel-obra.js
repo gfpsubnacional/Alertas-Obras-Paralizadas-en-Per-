@@ -246,7 +246,6 @@
     const f = work.facts;
     const ubicacion = [work.distrito, work.provincia].filter(Boolean).map(nombreLegible).join(', ');
     const poblacion = Number.isFinite(work.people) && work.people > 0 ? `${fmtEntero.format(work.people)} personas` : null;
-    const fuenteUbicacion = f['Coordenadas'] || null;
     return `
       <dl class="mp2-facts">
         ${dato('Código INFOBRAS', f['Código Infobras'])}
@@ -257,7 +256,6 @@
         ${dato('Saldo por ejecutar', soles(work.saldo), {title: f['Saldo por ejecutar']})}
         ${dato('Población potencialmente afectada', poblacion)}
         ${dato('Nivel de gobierno', work.nivel)}
-        ${dato('Fuente de ubicación', fuenteUbicacion, {ancho: true, nota: f['Precisión de ubicación']})}
       </dl>`;
   }
 
