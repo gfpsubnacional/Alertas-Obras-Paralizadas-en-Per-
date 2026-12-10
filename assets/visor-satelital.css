@@ -165,6 +165,7 @@
   display: grid; gap: 4px; padding: 4px; border: 1px solid #ecd2d4; border-radius: 8px; background: #fff;
   color: #3b1212; font-size: 0.7rem; font-weight: 700; text-align: center; cursor: pointer;
 }
+#satellite-modal.sat2 .sat2-thumb small { color: #8a5a5a; font-size: 0.64rem; font-weight: 600; }
 #satellite-modal.sat2 .sat2-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; background: #0b1424; }
 #satellite-modal.sat2 .sat2-thumb:hover { border-color: #d21e25; }
 #satellite-modal.sat2 .sat2-thumb.active { border-color: #d21e25; box-shadow: 0 0 0 2px rgba(210, 30, 37, 0.22); }
