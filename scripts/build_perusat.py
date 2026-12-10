@@ -1,12 +1,15 @@
-"""Prepara las imágenes PeruSat-1 para el visor de seguimiento satelital.
+"""Prepara las imágenes del Sistema Satelital Peruano (CONIDA) para el visor de seguimiento satelital.
 
 Uso:
     python3 scripts/build_perusat.py CARPETA_ORIGEN
 
 CARPETA_ORIGEN es la carpeta descargada de Google Drive ("Imagenes PeruSat - OP").
-El nombre de cada imagen debe empezar con el código INFOBRAS de la obra, por
-ejemplo "14461_2025-06-14.tif" o "14461 PERUSAT 20250614.jpg". Si el nombre trae
-una fecha (AAAA-MM-DD, AAAAMMDD o DD-MM-AAAA) se usa para la línea de tiempo.
+El nombre de cada imagen empieza con el código INFOBRAS de la obra. El formato
+de CONIDA es CODIGO_CUI_[TRAMO_]AAAAMMDD_SENSOR, por ejemplo
+"91876_2234362_T1_20260712_PER1.jpg" o "52010_2186942_20250214_SPOT6.jpg":
+de ahí se toman la fecha, el tramo (T1 -> "Tramo 1") y el sensor (PER1 ->
+"PeruSat-1", SPOT6 -> "SPOT-6"). Otros nombres sirven si empiezan con el código;
+si traen una fecha (AAAA-MM-DD, AAAAMMDD o DD-MM-AAAA) se usa para la línea de tiempo.
 
 El script:
   1. convierte cada imagen a JPG para la web (lado mayor 2400 px) y crea una
@@ -33,6 +36,8 @@ REGISTRO = RAIZ / "assets" / "perusat-images.js"
 EXTENSIONES = {".tif", ".tiff", ".jpg", ".jpeg", ".png", ".webp"}
 LADO_WEB = 2400
 LADO_MINI = 360
+SENSORES = {"PER1": "PeruSat-1", "PERUSAT1": "PeruSat-1", "SPOT6": "SPOT-6", "SPOT7": "SPOT-7"}
+PATRON_CONIDA = re.compile(r"^(\d+)_(\d+)_(?:T(\d+)_)?(\d{8})_([A-Za-z0-9]+)$")
 
 
 def fecha_de(nombre):
@@ -105,8 +110,13 @@ def main():
             omitidas.append(archivo.name)
             continue
         codigo = m.group(1)
-        fecha = fecha_de(archivo.stem[m.end():])
+        conida = PATRON_CONIDA.match(archivo.stem)
+        tramo = f"Tramo {int(conida.group(3))}" if conida and conida.group(3) else None
+        sensor = SENSORES.get(conida.group(5).upper(), conida.group(5)) if conida else None
+        fecha = fecha_de(conida.group(4)) if conida else fecha_de(archivo.stem[m.end():])
         base = fecha or re.sub(r"[^\w-]+", "-", archivo.stem[m.end():]).strip("-_").lower() or "imagen"
+        if tramo:
+            base = f"t{conida.group(3)}-{base}"
         carpeta = DESTINO / codigo
         carpeta.mkdir(parents=True, exist_ok=True)
         with Image.open(archivo) as img:
@@ -121,6 +131,8 @@ def main():
             mini.save(carpeta / f"{base}-mini.jpg", "JPEG", quality=78, optimize=True)
         entrada = {
             "date": fecha,
+            "sensor": sensor,
+            "tramo": tramo,
             "label": None if fecha else archivo.stem[m.end():].strip(" -_") or archivo.stem,
             "src": f"assets/perusat/{codigo}/{base}.jpg",
             "thumb": f"assets/perusat/{codigo}/{base}-mini.jpg",
@@ -132,9 +144,9 @@ def main():
         print(f"{archivo.name} -> {entrada['src']}{' (georreferenciada)' if limites else ''}")
 
     for imagenes in registro.values():
-        imagenes.sort(key=lambda e: e.get("date") or "")
+        imagenes.sort(key=lambda e: (e.get("date") or "", e.get("tramo") or ""))
     contenido = (
-        "/* Imágenes PeruSat-1 (Sistema Satelital Peruano) por código INFOBRAS.\n"
+        "/* Imágenes del Sistema Satelital Peruano (CONIDA) por código INFOBRAS.\n"
         "   Generado con scripts/build_perusat.py; no editar a mano. */\n"
         f"window.PERUSAT_IMAGES = {json.dumps(registro, ensure_ascii=False, indent=2)};\n"
     )

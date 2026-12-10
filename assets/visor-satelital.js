@@ -3,8 +3,8 @@
  *
  * Se carga después del script principal de aplicativo.html y de panel-obra.js.
  * Reordena el visor existente (fuentes arriba del mapa, línea de tiempo y nota
- * debajo, resumen de la obra a la derecha) y añade la fuente "PeruSat-1" con
- * las imágenes del Sistema Satelital Peruano registradas en
+ * debajo, resumen de la obra a la derecha) y añade la fuente "Sistema Satelital
+ * Peruano" con las imágenes de CONIDA (PeruSat-1, SPOT) registradas en
  * assets/perusat-images.js (window.PERUSAT_IMAGES, por código INFOBRAS).
  * Para volver al visor anterior basta con quitar las dos líneas que cargan
  * visor-satelital.css y visor-satelital.js.
@@ -27,9 +27,12 @@
   }
 
   const PERUSAT = {
-    nombre: 'PeruSat-1',
-    fuente: 'Sistema Satelital Peruano (PeruSat-1) · CONIDA'
+    nombre: 'Sistema Satelital Peruano',
+    fuente: 'Sistema Satelital Peruano · CONIDA'
   };
+  // Sensor de cada imagen (el nombre del archivo termina en PER1, SPOT6, etc.).
+  const sensorDe = (img) => img.sensor || 'PeruSat-1';
+  const tituloImagen = (img) => [sensorDe(img), img.tramo].filter(Boolean).join(' · ');
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const nodo = (tag, className, html) => {
@@ -39,14 +42,37 @@
     return el;
   };
   const codigoDe = (work) => String(work?.facts?.['Código Infobras'] || '').trim();
+  // Lista [archivo, ID de Drive] de assets/perusat-images.js -> registro por código INFOBRAS.
+  const SENSORES = {PER1: 'PeruSat-1', PERUSAT1: 'PeruSat-1', SPOT6: 'SPOT-6', SPOT7: 'SPOT-7'};
+  const PATRON_CONIDA = /^(\d+)_(\d+)_(?:T(\d+)_)?(\d{4})(\d{2})(\d{2})_([A-Za-z0-9]+)\.[a-z]+$/i;
+  const registroDrive = {};
+  (window.PERUSAT_DRIVE || []).forEach(([archivo, id]) => {
+    const m = PATRON_CONIDA.exec(String(archivo || '').trim());
+    if (!m || !/^[\w-]{20,}$/.test(String(id || ''))) {
+      console.warn('[visor-satelital] Imagen con nombre o ID no reconocido:', archivo);
+      return;
+    }
+    const [, codigo, , tramo, anio, mes, dia, sensor] = m;
+    (registroDrive[codigo] = registroDrive[codigo] || []).push({
+      date: `${anio}-${mes}-${dia}`,
+      sensor: SENSORES[sensor.toUpperCase()] || sensor,
+      tramo: tramo ? `Tramo ${Number(tramo)}` : null,
+      src: `https://lh3.googleusercontent.com/d/${id}=w2400`,
+      thumb: `https://lh3.googleusercontent.com/d/${id}=w360`,
+      href: `https://drive.google.com/file/d/${id}/view`,
+      file: archivo
+    });
+  });
+
   const imagenesPeruSat = (work) => {
     const registro = window.PERUSAT_IMAGES || {};
-    return (registro[codigoDe(work)] || [])
+    return [...(registroDrive[codigoDe(work)] || []), ...(registro[codigoDe(work)] || [])]
       .filter((img) => img && img.src)
       .slice()
-      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.tramo || '').localeCompare(String(b.tramo || '')));
   };
   const fechaTexto = (img) => img.date ? formatReleaseDate(img.date) : (img.label || 'Sin fecha');
+  const etiquetaCorta = (img) => [img.tramo, fechaTexto(img)].filter(Boolean).join(' · ');
 
   // ---------- reorganizar el visor ----------
   const modal = satelliteModal;
@@ -90,7 +116,7 @@
     `<i data-lucide="satellite" aria-hidden="true"></i><span>${PERUSAT.nombre}</span>`);
   botonPeru.type = 'button';
   botonPeru.dataset.source = 'perusat';
-  botonPeru.title = 'Imágenes del Sistema Satelital Peruano';
+  botonPeru.title = 'Imágenes del Sistema Satelital Peruano (CONIDA)';
   botonPeru.hidden = true;
   tabs?.append(botonPeru);
   botonPeru.addEventListener('click', () => switchSatelliteProvider('perusat'));
@@ -99,6 +125,7 @@
   peruVista.hidden = true;
   const peruImg = nodo('img');
   peruImg.decoding = 'async';
+  peruImg.referrerPolicy = 'no-referrer';
   const peruCaption = nodo('figcaption');
   peruVista.append(peruImg, peruCaption);
   wrap.append(peruVista);
@@ -120,7 +147,7 @@
 
   function periodosPeruSat(work) {
     return imagenesPeruSat(work).map((img) => ({
-      label: img.date ? img.date.slice(0, 4) : (img.label || 'Imagen'),
+      label: img.tramo ? `${img.tramo.replace('Tramo ', 'T')} ${img.date ? img.date.slice(0, 4) : ''}`.trim() : (img.date ? img.date.slice(0, 4) : (img.label || 'Imagen')),
       year: img.date ? Number(img.date.slice(0, 4)) : 0,
       releaseDate: img.date || '',
       dateLabel: fechaTexto(img),
@@ -156,22 +183,22 @@
 
     if (Array.isArray(img.bounds) && img.bounds.length === 2 && satelliteMap) {
       // Imagen georreferenciada: se superpone sobre el mapa.
-      peruOverlay = L.imageOverlay(img.src, img.bounds, {opacity: 1, alt: `Imagen ${PERUSAT.nombre} del ${fecha}`}).addTo(satelliteMap);
+      peruOverlay = L.imageOverlay(img.src, img.bounds, {opacity: 1, alt: `Imagen ${tituloImagen(img)} del ${fecha}`}).addTo(satelliteMap);
       if (resetView) satelliteMap.fitBounds(img.bounds, {padding: [12, 12], maxZoom: 19});
       satelliteMap.invalidateSize();
     } else {
       // Imagen sin georreferencia: se muestra completa sobre el área del mapa.
       peruImg.src = img.src;
-      peruImg.alt = `Imagen ${PERUSAT.nombre} de la obra, ${fecha}`;
-      peruCaption.innerHTML = `${esc(PERUSAT.nombre)} · ${esc(fecha)} · <a href="${esc(img.src)}" target="_blank" rel="noopener">Abrir imagen completa</a>`;
+      peruImg.alt = `Imagen ${tituloImagen(img)} de la obra, ${fecha}`;
+      peruCaption.innerHTML = `${esc(tituloImagen(img))} · ${esc(fecha)} · <a href="${esc(img.href || img.src)}" target="_blank" rel="noopener">Abrir imagen completa</a>`;
       peruVista.hidden = false;
       wrap.classList.add('sat2-showing-perusat');
     }
 
-    satelliteProviderNote.textContent = `Imagen ${PERUSAT.nombre} del ${fecha}.${img.note ? ` ${img.note}` : ''}`;
+    satelliteProviderNote.textContent = `Imagen ${tituloImagen(img)} del ${fecha} · ${PERUSAT.fuente}.${img.note ? ` ${img.note}` : ''}`;
     satelliteProviderNote.classList.add('active');
     satelliteProviderNote.classList.toggle('with-timeline', true);
-    satelliteSource.textContent = `Fuente: ${PERUSAT.fuente}. Imagen del ${fecha}, registrada para el código INFOBRAS ${codigoDe(work)}.`;
+    satelliteSource.textContent = `Fuente: ${PERUSAT.fuente}. Imagen ${tituloImagen(img)} del ${fecha}, registrada para el código INFOBRAS ${codigoDe(work)}.`;
     const indice = satellitePeriods.indexOf(period);
     galeria.querySelectorAll('.sat2-thumb').forEach((b) => b.classList.toggle('active', Number(b.dataset.index) === indice));
   }
@@ -192,7 +219,7 @@
     satelliteItems = [];
     satellitePeriods = periodosPeruSat(satelliteWork);
     if (!satellitePeriods.length) return originalSwitch('google');
-    renderSatelliteTimeline(satellitePeriods, `Ver imagen ${PERUSAT.nombre} del`);
+    renderSatelliteTimeline(satellitePeriods, 'Ver imagen del');
     activateSatellitePeriod(satellitePeriods.length - 1, true);
   };
 
@@ -216,12 +243,13 @@
       </div>
       <div class="sat2-thumbs">
         ${periodos.map((p, i) => `
-          <button type="button" class="sat2-thumb" data-index="${i}" title="Ver imagen ${esc(PERUSAT.nombre)} del ${esc(p.dateLabel)}">
-            <img src="${esc(p.capture.thumb || p.capture.src)}" alt="" loading="lazy">
-            <span>${esc(p.dateLabel)}</span>
+          <button type="button" class="sat2-thumb" data-index="${i}" title="Ver imagen ${esc(tituloImagen(p.capture))} del ${esc(p.dateLabel)}">
+            <img src="${esc(p.capture.thumb || p.capture.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <span>${esc(etiquetaCorta(p.capture))}</span>
+            <small>${esc(sensorDe(p.capture))}</small>
           </button>`).join('')}
       </div>
-      <p class="sat2-gallery-note">Imágenes ${esc(PERUSAT.nombre)} de la obra. Selecciona una para verla en el visor.</p>`;
+      <p class="sat2-gallery-note">Imágenes satelitales de la obra provistas por CONIDA. Selecciona una para verla en el visor.</p>`;
     galeria.querySelectorAll('.sat2-thumb').forEach((boton) => {
       boton.addEventListener('click', () => {
         const indice = Number(boton.dataset.index);
@@ -254,6 +282,9 @@
     pintarGaleria(work, periodos);
     modal.classList.toggle('sat2-has-perusat', periodos.length > 0);
     if (window.lucide) window.lucide.createIcons();
+    // Cada obra abre con el resumen arriba (si no, conserva el desplazamiento de la anterior).
+    side.scrollTop = 0;
+    requestAnimationFrame(() => { side.scrollTop = 0; });
     return resultado;
   };
 })();
