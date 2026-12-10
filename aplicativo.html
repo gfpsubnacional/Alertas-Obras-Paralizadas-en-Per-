@@ -3160,8 +3160,8 @@
     <div class="layout-dashboard" style="grid-template-columns:1fr">
       <section class="table-panel">
         <h3 class="section-title">Ranking de las 50 obras con mayor costo actualizado de inversión</h3>
-        <p>Setiembre 2026 · Orden por costo actualizado de cada registro INFOBRAS.</p>
-        <a class="btn secondary" href="ranking_50_setiembre_2026.csv" download>Descargar ranking</a>
+        <p>Noviembre 2026 · Orden por costo actualizado de cada registro INFOBRAS.</p>
+        <a class="btn secondary" href="ranking_50_noviembre_2026.csv" download>Descargar ranking</a>
         <div class="priority-table-scroll" role="region" aria-label="Ranking de obras; desplazar para ver todas las columnas" tabindex="0">
         <table class="priority-table">
           <thead>
@@ -3226,6 +3226,13 @@
           </div>
         </div>
         <div class="month-grid">
+          <article class="month-card">
+            <div class="month-card-head"><h3>Noviembre 2026</h3></div>
+            <p>Resultados del corte de evaluación a noviembre de 2026.</p>
+            <div class="month-actions">
+              <a class="btn secondary" href="BOP_noviembre_2026_final.xlsx" download>Descargar base de datos</a>
+            </div>
+          </article>
           <article class="month-card">
             <div class="month-card-head"><h3>Setiembre 2026</h3></div>
             <p>Resultados del corte de evaluación a setiembre de 2026.</p>
@@ -3396,7 +3403,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="assets/google-earth-pro-captures.js?v=20260910"></script>
   <script src="assets/infobras-dates.js?v=20260910"></script>
-  <script src="assets/obras-data.js?v=exclusion-20261123"></script>
+  <script src="assets/obras-data.js?v=20261210-noviembre"></script>
   <script src="assets/obras-modelo-noviembre-2026.js?v=20261127-fichas"></script>
   <script src="assets/indicadores.js?v=20261014"></script>
   <script src="assets/peru-shapes.js?v=20260910"></script>
@@ -3530,7 +3537,10 @@
     let activeShareText = "";
     const originalWorkData = window.OBRAS_PARALIZADAS_DATA || {};
     const modelWorkData = window.OBRAS_MODELO_NOVIEMBRE_DATA || {};
-    const workData = {...originalWorkData, ...modelWorkData};
+    const workData = {...originalWorkData};
+    for (const [key, work] of Object.entries(modelWorkData)) {
+      workData[key in originalWorkData ? `modelo_${key}` : key] = work;
+    }
     const appParams = new URLSearchParams(window.location.search);
     let activeUniverse = (document.documentElement.dataset.viewer || appParams.get("seccion")) === "paralizadas" ? "alertas" : "modelo";
     function matchesUniverse(work) {
@@ -3564,7 +3574,7 @@
       document.querySelector('#causes-chart').previousElementSibling.textContent = "Causas de paralización";
       document.getElementById('model-base-note').textContent = model
         ? "Base del modelo: noviembre de 2026 · Seguimiento de obras públicas."
-        : "Corte: Setiembre 2026 · 1120 obras paralizadas";
+        : "Corte: Noviembre 2026 · 1.223 obras paralizadas";
       document.querySelector('.peru-map').setAttribute('aria-label', model ? 'Mapa de obras analizadas por el modelo' : 'Mapa de obras públicas paralizadas');
       renderMapLegend();
     }
@@ -3587,11 +3597,11 @@
     function findWorkKeyByShareId(shareId) {
       const normalized = String(shareId || "").trim();
       if (!normalized) return null;
-      if (normalized.startsWith("infobras_")) return workData[normalized] ? normalized : null;
-      return Object.entries(workData).find(([, work]) =>
-        String(work.facts?.["CUI"] || "") === normalized ||
+      const candidates = Object.entries(workData).filter(([, work]) =>
+        workShareId(work) === normalized || String(work.facts?.["CUI"] || "") === normalized ||
         String(work.facts?.["Código Infobras"] || "") === normalized
-      )?.[0] || null;
+      );
+      return (candidates.find(([, work]) => matchesUniverse(work)) || candidates[0])?.[0] || null;
     }
 
     function shareUrlForWork(work, satellite = false) {
@@ -3917,7 +3927,7 @@
       if (!dateText) return null;
       const start = new Date(`${dateText}T00:00:00`);
       if (Number.isNaN(start.getTime())) return null;
-      const now = new Date("2026-09-30T12:00:00");
+      const now = new Date("2026-11-30T12:00:00");
       let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
       if (now.getDate() < start.getDate()) months -= 1;
       return Math.max(months, 0);
@@ -4210,7 +4220,7 @@
         if (isLink) {
           return `<div class="popup-link-fact"><span class="popup-link-label"><span>${label}</span><i data-lucide="external-link" aria-hidden="true"></i></span><strong>${value}</strong></div>`;
         }
-        const displayLabel = label === "Coordenadas" ? "Ubicación" : label;
+        const displayLabel = label === "Coordenadas" ? "Fuente de ubicación" : label;
         const displayValue = label === "Población potencialmente afectada" && value === "No disponible con validación distrital" ? "No disponible" : value;
         const group = getFactGroup(label);
         return `<div class="popup-fact ${group} ${extraClass}"><span class="popup-fact-icon" aria-hidden="true"><i data-lucide="${getFactIcon(displayLabel)}"></i></span><span class="popup-fact-content"><span class="popup-fact-label">${displayLabel}</span><strong>${displayValue}</strong></span></div>`;
